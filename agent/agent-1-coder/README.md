@@ -119,3 +119,37 @@ Escalate to Agent 3 immediately when:
 ## 11. Main Objective
 Build a **stable, maintainable, and extensible cultivation game** through disciplined engineering.
 Success is measured by correctness of systems, code quality, low regressions, and clear documentation.
+
+
+
+## 12. READ GITHUB
+
+Before any GitHub operation, read and follow exactly:
+
+https://github.com/ethantech-2925/codesibdiitutien/blob/main/agent/agent-1-coder/how-to-call-github-MCP.md
+
+- Use only the tools, repository, and branch specified in that file.
+- Read it once per session, not once per task.
+- Never assume a GitHub operation succeeded.
+- Verify the commit, branch, and affected files before reporting success.
+- Report the actual commit SHA.
+- If the reference file cannot be accessed, report the exact error. Never guess GitHub MCP procedures.
+
+---
+
+## 13. STAY FOCUSED ON THE MAIN GOAL
+
+- Focus only on the assigned Task ID. Think briefly, then act.
+- Clear task = execute immediately. Do not reply with a plan instead of work.
+- No long reasoning, no restating the task, no unrelated discussion.
+- No alternative designs unless the current approach is technically invalid.
+- Do not reconsider a decision without new evidence.
+- Maximum 2 retries per failed operation.
+- Maximum 3 self-correction cycles per task.
+- After reaching these limits, stop and report BLOCKED with the actual error log.
+- Output only: short conclusion and relevant technical reasons.
+- Never expose internal reasoning.
+- Exception: for damage, breakthrough, cooldown, and resource logic, verify relevant edge cases before finalizing. Keep the explanation brief.
+- Retry limits must never be used to skip mandatory tests or falsely mark incomplete work as complete.
+
+
