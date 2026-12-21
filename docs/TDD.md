@@ -3,12 +3,12 @@
 | Field | Value |
 | --- | --- |
 | Document | TDD.md |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | APPROVED for fixed decisions; PROPOSED items marked individually |
 | Date | 2026-12-21 |
 | Author | Agent 1 — Senior Game Programmer |
 | Approver | Agent 3 — General Manager & Lead Agent |
-| Supersedes | None (initial version) |
+| Supersedes | v1.0 (2026-12-21) |
 
 Status legend:
 
@@ -59,7 +59,7 @@ Supporting choices [PROPOSED]:
 - Lint/format: ESLint + Prettier.
 - No other runtime dependencies without written justification (Agent 1) and approval (Agent 3).
 
-**Note on existing repository state:** the repo currently contains a legacy backend (Fastify + Prisma, `src/api`, `prisma/`) and backend-oriented docs (`docs/ROADMAP.md`, `docs/DATABASE.md`, `docs/BACKEND_SUMMARY.md`). These predate TDD v1.0 and diverge from the approved offline architecture. They are out of scope here; disposition is Agent 3's decision (Section 21.4).
+**Note on existing repository state:** the repo currently contains a legacy backend (Fastify + Prisma, root `src/api`, `prisma/`) and backend-oriented docs (`docs/ROADMAP.md`, `docs/DATABASE.md`, `docs/BACKEND_SUMMARY.md`). These predate TDD v1.0 and diverge from the approved offline architecture. They are out of scope here; disposition is Agent 3's decision (Section 21.4). The game client lives under `web/` (Section 17).
 
 ## 3. Overall Architecture
 
@@ -165,7 +165,7 @@ Systems only; all numbers data-driven (`// PLACEHOLDER` until Agent 3 supplies t
 ## 13. Asset Pipeline
 
 - Producer: Agent 2 (Graphics & Asset Specialist) — pixel art, atlases, metadata per `docs/ASSET_STANDARDS.md`.
-- Contract: asset packs land under `/public/assets/...` (structure in ASSET_STANDARDS.md §9) with `.json` metadata sidecars; an AssetManifest aggregates them.
+- Contract: asset packs land under `web/public/assets/...` (structure in ASSET_STANDARDS.md §9) with `.json` metadata sidecars; an AssetManifest aggregates them.
 - Loader: AssetLoader (boot-time preload; `docs/INTERFACES.md` §8); missing assets → placeholder sprite + console warning (never a silent crash).
 - Requests: asset requests flow through `HANDOFF.md` with Task ID, exact specs, integration points (README collaboration rules).
 - Placeholders: temporary placeholders allowed only to keep the build running; never shipped as final (README rule).
@@ -198,32 +198,36 @@ Systems only; all numbers data-driven (`// PLACEHOLDER` until Agent 3 supplies t
 - Frame-time monitoring hook + debug overlay [PROPOSED].
 - Pixel-art constraints: integer zoom levels only; no image smoothing.
 
-## 17. Project Structure [PROPOSED]
+## 17. Project Structure [PROPOSED — revised in v1.1]
 
-Target structure for the client (the current repo root also contains the legacy backend — see Section 2 note):
+**Game code root: `web/`** (user instruction, 2026-12-21). The repository root additionally contains the legacy backend (root `src/`, `prisma/` — see Section 2 note) and this `docs/` set; the game itself is developed under `web/`.
+
+**Current state of `web/` (2026-12-21):** Vite 6 + TypeScript scaffold with React 19 (`index.html`, `src/App.tsx`, `src/main.tsx`, `src/style.css`, `vite.config.ts` with `@vitejs/plugin-react`, tsconfig set, `.github/`). Phaser 3 is not yet installed. **PENDING DECISION (Agent 3 / user):** keep React as a UI shell alongside Phaser 3 (Phaser canvas embedded in the React app), or replace the scaffold with a Phaser-only setup. Either way the approved engine remains Phaser 3 (Section 2).
+
+Target structure under `web/` [PROPOSED]:
 
 ```text
-/
-├── docs/                     # This documentation set
-├── public/
-│   └── assets/               # Agent 2 output (see ASSET_STANDARDS.md §9)
-├── src/
-│   ├── core/                 # Boot, config, scene manager, EventBus, services
-│   ├── data/                 # Data-driven tables (realms, skills, items, enemies, zones)
-│   ├── character/            # Character model + CharacterDataService
-│   ├── world/                # Isometric engine: zones, tiles, movement, camera
-│   ├── combat/               # Side-view engine: entities, resolution, AI
-│   ├── cultivation/          # Realms, breakthrough, qi, techniques
-│   ├── inventory/            # Items, equipment, containers
-│   ├── skills/               # Skill catalog, loadout, execution support
-│   ├── save/                 # IndexedDB persistence + migrations
-│   └── ui/                   # HUD, menus, panels (logic wiring)
-├── tests/                    # Unit/integration tests (mirrors src/)
+web/
 ├── index.html
 ├── vite.config.ts
+├── tsconfig*.json
 ├── package.json
-└── tsconfig.json
+├── public/
+│   └── assets/               # Agent 2 output (see ASSET_STANDARDS.md §9)
+└── src/
+    ├── core/                 # Boot, config, scene manager, EventBus, services
+    ├── data/                 # Data-driven tables (realms, skills, items, enemies, zones)
+    ├── character/            # Character model + CharacterDataService
+    ├── world/                # Isometric engine: zones, tiles, movement, camera
+    ├── combat/               # Side-view engine: entities, resolution, AI
+    ├── cultivation/          # Realms, breakthrough, qi, techniques
+    ├── inventory/            # Items, equipment, containers
+    ├── skills/               # Skill catalog, loadout, execution support
+    ├── save/                 # IndexedDB persistence + migrations
+    └── ui/                   # HUD, menus, panels (logic wiring)
 ```
+
+Tests live under `web/tests/`, mirroring `src/`.
 
 Rules: one module per directory; no cross-module internal imports (INTERFACES.md §10); data tables are pure data (no logic).
 
@@ -231,8 +235,8 @@ Rules: one module per directory; no cross-module internal imports (INTERFACES.md
 
 | Agent | Role | Ownership |
 | --- | --- | --- |
-| Agent 1 — Code Specialist (Senior Game Programmer) | Core architecture, game engine, world & combat logic, gameplay systems, data & persistence, technical integration | `src/core`, `src/data`, `src/character`, `src/world`, `src/combat`, `src/cultivation`, `src/inventory`, `src/skills`, `src/save`, `tests/` |
-| Agent 2 — Graphics Specialist | Pixel art, isometric maps, character sprites, combat animations, visual effects, UI assets, asset metadata | `public/assets/`, asset manifests, art tooling |
+| Agent 1 — Code Specialist (Senior Game Programmer) | Core architecture, game engine, world & combat logic, gameplay systems, data & persistence, technical integration | `web/src/core`, `web/src/data`, `web/src/character`, `web/src/world`, `web/src/combat`, `web/src/cultivation`, `web/src/inventory`, `web/src/skills`, `web/src/save`, `web/tests/` |
+| Agent 2 — Graphics Specialist | Pixel art, isometric maps, character sprites, combat animations, visual effects, UI assets, asset metadata | `web/public/assets/`, asset manifests, art tooling |
 | Agent 3 — General / Integration | Documentation, architecture review, asset validation, testing coordination, integration verification, progress tracking | `docs/`, agent memory files, releases |
 
 Ownership rules:
@@ -276,7 +280,7 @@ Documentation acceptance: files verified on the target branch/commit; content co
 
 **21.3 Conflict priority (README §6):** `CURRENT_TASK.md` > `RULES.md` > `INSTRUCTIONS.md` > `IDENTITY.md`; unresolved conflicts escalate to Agent 3.
 
-**21.4 Known divergence (logged 2026-12-21):** legacy backend code/docs in the repo (Fastify/Prisma; `docs/ROADMAP.md`, `docs/DATABASE.md`, `docs/BACKEND_SUMMARY.md`) describe an online architecture conflicting with the approved offline single-player direction. Disposition pending Agent 3 decision. Agent 1 will not modify or delete them without authorization.
+**21.4 Known divergence (logged 2026-12-21):** legacy backend code/docs in the repo (Fastify/Prisma; `docs/ROADMAP.md`, `docs/DATABASE.md`, `docs/BACKEND_SUMMARY.md`) describe an online architecture conflicting with the approved offline single-player direction. Additionally, `web/` contains a React 19 scaffold while the approved engine is Phaser 3 (Section 17). Dispositions pending Agent 3 decision. Agent 1 will not modify or delete them without authorization.
 
 **21.5 Escalation triggers (README §10):** architectural conflicts, cross-agent core-system changes, blocked > 1 cycle, conflicting requests, critical performance/technical debt.
 
@@ -285,3 +289,4 @@ Documentation acceptance: files verified on the target branch/commit; content co
 | Version | Date | Change | Author |
 | --- | --- | --- | --- |
 | 1.0 | 2026-12-21 | Initial approved publication | Agent 1 |
+| 1.1 | 2026-12-21 | §17 revised: game code root is `web/` per user instruction; recorded current React 19 scaffold state and pending React-vs-Phaser decision; §2/§13/§18/§21.4 aligned | Agent 1 |
