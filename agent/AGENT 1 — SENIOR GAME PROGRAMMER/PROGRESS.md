@@ -1,27 +1,21 @@
 # PROGRESS — Agent 1 (Senior Game Programmer)
 
-Last updated: 2026-12-21 (Asia/Bangkok)
+Last updated: 2026-12-21 (Asia/Bangkok) · Status: STANDBY — no active task.
 
-## Task: PUBLISH GAME TECHNICAL DOCUMENTATION TO GITHUB
+## Done
+- [x] 2026-12-21 — PUBLISH GAME TECHNICAL DOCUMENTATION TO GITHUB: TDD v1.0 + INTERFACES + ASSET_STANDARDS + DEVELOPMENT_ROADMAP published, verified on main + branch technical-documentation-v1. (Task ID: none issued.)
+- [x] 2026-12-21 — User directive: game root = web/. TDD revised to v1.1 (§17 + aligned sections) via branch docs/tdd-web-root, applied to main (3daf398, 674ba61, ca89e3e).
+- [x] 2026-12-21 — Compact memory snapshot written (this update: WORKSPACE_MEMORY, HANDOFF, PROGRESS, TASK_HISTORY).
 
-- Task ID: none issued (task assigned by name from Agent 3 / lead)
-- Date: 2026-12-21
-- Status: COMPLETE
-- Deliverables (all v1.0, verified on GitHub):
-  - `docs/TDD.md` — Technical Design Document (21 sections; fixed decisions APPROVED; details PROPOSED / PENDING VALIDATION)
-  - `docs/INTERFACES.md` — Interface governance (all interfaces PROPOSED; no implementation exists yet)
-  - `docs/ASSET_STANDARDS.md` — Graphics standards (unvalidated dimensions marked PENDING VALIDATION)
-  - `docs/DEVELOPMENT_ROADMAP.md` — 6 phases, all tasks PLANNED (none completed)
-- Branch: `technical-documentation-v1` — docs commit `3daa23590aabcad6ec2b10e882e69c3f80d10aa7`
-- Main: docs applied directly — commit `0e9792ccf60eb294bf888e50fa199bff605473d5`
-  (GitHub MCP toolset has no merge/PR tool; task explicitly requires files on main — see WORKSPACE_MEMORY.md)
-- Memory files (this change set) updated on both branch and main.
-- Verification: all 4 files re-read from GitHub (full raw content check on branch; blob SHA + commit checks on main); commits confirmed via list_commits.
-- Flagged to Agent 3: legacy backend (Fastify/Prisma) and backend docs (`docs/ROADMAP.md`, `docs/DATABASE.md`, `docs/BACKEND_SUMMARY.md`) diverge from the approved offline architecture; untouched, awaiting Agent 3 disposition (logged in TDD §21.4).
+## In progress / next
+- [ ] Await Task ID from Agent 3. Roadmap Phase 1 (Core Foundation) not started; no game code yet.
+- [ ] Open decisions: React 19 scaffold vs Phaser 3 in web/; legacy backend disposition; PROPOSED approvals (Vitest, perf targets, combat model); README Tech Stack still `<TBD>`; Agent 2 asset PENDING VALIDATION items.
 
-### Links
+## Key SHAs (main)
+- docs v1.0: 0e9792c · TDD v1.1: 3daf398 · WORKSPACE_MEMORY: 674ba61 · HANDOFF: ca89e3e (then compact snapshot).
+- Branch records: technical-documentation-v1 (3daa235) · docs/tdd-web-root (7d7ed1e).
 
-- Commits: https://github.com/ethantech-2925/codesibdiitutien/commit/0e9792ccf60eb294bf888e50fa199bff605473d5 (main) · https://github.com/ethantech-2925/codesibdiitutien/commit/3daa23590aabcad6ec2b10e882e69c3f80d10aa7 (branch)
+## Links
 - https://github.com/ethantech-2925/codesibdiitutien/blob/main/docs/TDD.md
 - https://github.com/ethantech-2925/codesibdiitutien/blob/main/docs/INTERFACES.md
 - https://github.com/ethantech-2925/codesibdiitutien/blob/main/docs/ASSET_STANDARDS.md
