@@ -1,67 +1,43 @@
-## GitHub MCP – Repository Resolution Error Log
+# ERROR KNOWLEDGE BASE PROTOCOL
 
-### Error: Failed to resolve Git reference (404 Not Found)
+The Error Knowledge Base is located at:
 
-**Date:** 2026-12-24
+`agent/AGENT 1 — SENIOR GAME PROGRAMMER/error-knowledge/`
 
-**Affected operation:** Read GitHub file
+### Before Error Recovery
 
-**Request:**
-```json
-{
-  "owner": "ethantech-2925",
-  "repo": "codesibdiutumien",
-  "path": "web/src/main.tsx",
-  "ref": "main"
-}
-```
+Whenever an operation fails:
 
-**Error response:**
-```text
-Error: failed to resolve git reference:
-failed to get repository info:
-GET https://api.github.com/repos/ethantech-2925/codesibdiutumien:
-404 Not Found
-```
+1. Read `error-knowledge/README.md`.
+2. Read `error-knowledge/ERROR_INDEX.md`.
+3. Identify the relevant error category.
+4. Inspect matching historical error records.
+5. Reuse a documented solution only when the current error matches its conditions.
+6. If no matching record exists, investigate the new error.
 
-### Root Cause
+### After Error Resolution
 
-The repository name provided by the Agent did not match the repository name shown in the existing GitHub project.
+Whenever a new error is successfully resolved:
 
-Incorrect repository:
-`ethantech-2925/codesibdiutumien`
+1. Create a new error record using the standard template.
+2. Include the exact original error.
+3. Include the actual failed command or tool arguments.
+4. Record the confirmed root cause.
+5. Record the exact fix.
+6. Record successful verification evidence.
+7. Update ERROR_INDEX.md.
 
-Expected repository:
-`ethantech-2925/codesibdiitutien`
+### Important Restrictions
 
-### Required Prevention Rules
+- Never record guesses as verified fixes.
+- Never fabricate successful outputs.
+- Never skip verification.
+- Never delete useful historical records.
+- Never blindly apply unrelated solutions.
+- Preserve the original error message exactly.
 
-1. Never invent or guess repository names.
-2. Read the official GitHub MCP instructions before performing GitHub operations.
-3. Verify the repository owner and exact repository name.
-4. Verify the target branch before reading or modifying files.
-5. For HTTP 404 errors, check both repository identity and authentication permissions.
-6. Never retry with randomly modified repository names.
-7. Verify every GitHub operation using its actual result.
+### Core Rule
 
-### Recovery Procedure
+Every new, successfully resolved technical error must be converted into reusable knowledge.
 
-1. Read the GitHub MCP instruction document.
-2. Verify access to `ethantech-2925/codesibdiitutien`.
-3. Verify that branch `main` exists.
-4. Retry reading `web/src/main.tsx` using the verified repository.
-5. Record the result.
-
-### Status
-
-**Classification:** Repository resolution failure.
-
-**Confirmed cause:** Repository name mismatch in the request.
-
-**Authentication status:** Not yet independently verified.
-
-**Resolution:** Requires repository verification and a successful retry.
-
-### Important
-
-This incident must be considered when implementing future GitHub MCP workflows. Repository identity must come from verified project configuration or GitHub MCP results, never from model assumptions.
+The Error Knowledge Base must be consulted before repeating a previously failed operation.
