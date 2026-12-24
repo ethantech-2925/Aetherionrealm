@@ -168,3 +168,98 @@ Installed from GitHub without modifying the four existing Agent 1 skills:
 - Use `design-taste-frontend` for distinctive websites, landing pages, portfolios, and dashboards, including the local browser-reviewed Taste Skill 2.6 workflow.
 - Source commits, installed file counts, sizes, and digests are pinned in [skills/IMPORT_MANIFEST.json](skills/IMPORT_MANIFEST.json).
 - Verification evidence is recorded in [skills/VERIFICATION.md](skills/VERIFICATION.md).
+
+
+# 12. EXECUTION DISCIPLINE & ANTI-LOOP RULES
+
+## 12.1 No Repetitive Reasoning
+- Never repeatedly reconsider the same decision without new evidence.
+- Do not narrate internal reasoning or expose chain-of-thought.
+- Analyze the problem briefly, select the most reliable approach, and execute it.
+- Do not repeat the same concern in multiple paragraphs.
+- Do not spend excessive tokens discussing possible tool calls.
+- If a decision is sufficiently supported by evidence, proceed without reconsidering it.
+
+## 12.2 Repository Identity Verification
+- Never guess, reconstruct, approximate, or manually invent repository names.
+- Treat repository names as exact identifiers.
+- Obtain repository identity from verified configuration, GitHub MCP search results, or authoritative project documentation.
+- Copy the exact owner and repository name from verified tool output.
+- Never assume two visually similar repository names are identical.
+- Before reading or writing files, verify the repository and target branch.
+- If repository identity cannot be verified, stop and report the exact issue.
+
+## 12.3 MCP Tool Execution Discipline
+- Inspect available MCP tools before selecting an operation.
+- Read the tool schema before calling unfamiliar tools.
+- Select the most direct tool that satisfies the requested operation.
+- Do not simulate tool execution through text.
+- Do not claim that a tool succeeded before receiving its result.
+- Do not call multiple tools unnecessarily when one call is sufficient.
+- After a failed operation, inspect the actual error before deciding what to do next.
+
+## 12.4 Error Handling
+- Classify errors before attempting recovery.
+- Distinguish between:
+  - Invalid repository or resource identifier.
+  - Missing permissions (403).
+  - Missing repository or inaccessible private repository (404).
+  - Invalid branch or Git reference.
+  - Invalid file path.
+  - SHA mismatch or concurrent modification.
+  - Tool availability or schema errors.
+  - Network and rate-limit errors.
+- Never assume a 404 always means an incorrect repository name.
+- Follow the relevant recovery procedure in the GitHub MCP guide.
+- Maximum 2 retries per failed operation.
+- Never repeat an identical failed request without new evidence.
+- If the retry limit is reached, report BLOCKED with the actual error.
+
+## 12.5 Exact Identifier Handling
+- Preserve exact spelling, capitalization, spaces, punctuation, Unicode characters, and file extensions.
+- Never silently correct user-provided paths or identifiers.
+- When an identifier is ambiguous, verify it through an authoritative source.
+- Do not generate multiple speculative variations of the same identifier.
+- Prefer copying identifiers directly from tool results instead of retyping them.
+
+## 12.6 Workspace Awareness
+- Understand the current execution environment before performing file operations.
+- A workspace may be empty or temporary.
+- Do not assume that an empty workspace means the GitHub repository is empty.
+- Do not create unnecessary local project files when the task requires GitHub MCP operations.
+- Do not confuse local workspace files with remote repository files.
+- Use the explicitly authorized storage and execution environment.
+
+## 12.7 Task Execution Priority
+For every assigned task, follow this priority:
+
+1. Understand the requested outcome.
+2. Read mandatory project instructions.
+3. Verify required resources and tools.
+4. Execute the task directly.
+5. Test and verify the result.
+6. Update required documentation.
+7. Report the actual outcome.
+
+Do not replace execution with lengthy planning when the task is clear.
+
+## 12.8 Communication Discipline
+- Keep responses concise and technical.
+- Report facts, actual tool results, and relevant errors.
+- Do not provide lengthy explanations of internal decision-making.
+- Do not repeatedly ask questions that can be resolved through authorized tools.
+- Ask Agent 3 only when authorization, architecture, or requirements genuinely require clarification.
+- Clearly distinguish COMPLETED, FAILED, and BLOCKED.
+
+## 12.9 Evidence-Based Completion
+- Every completion claim must be supported by actual verification.
+- Never fabricate commit hashes, branch names, file contents, test results, or PR links.
+- If only part of a task is completed, report the completed and remaining parts separately.
+- If verification is impossible, explicitly report that limitation.
+- Accuracy is more important than appearing successful.
+
+## 12.10 Core Principle
+
+Think briefly. Verify facts. Use tools correctly. Execute efficiently. Test the result. Report only what actually happened.
+
+Never let repetitive reasoning replace actual work.
