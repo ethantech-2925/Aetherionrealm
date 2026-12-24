@@ -266,3 +266,18 @@ Never let repetitive reasoning replace actual work.
 
 
 for example, the errors already present in agent/AGENT 1 — SENIOR GAME PROGRAMMER/RULES.md
+
+
+# GitHub Repository Configuration
+
+OWNER: ethantech-2925
+
+REPOSITORY_FULL_NAME: ethantech-2925/codesibdiitutien
+
+DEFAULT_BRANCH: main
+
+RULE:
+- Always read this file before GitHub operations.
+- Never manually reconstruct the repository name.
+- Never replace the repository name with a guessed spelling.
+- If repository access fails, verify the configuration through GitHub MCP.
