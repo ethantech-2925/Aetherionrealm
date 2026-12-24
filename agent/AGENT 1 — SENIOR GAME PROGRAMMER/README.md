@@ -138,7 +138,6 @@ https://github.com/ethantech-2925/codesibdiitutien/blob/main/agent/agent-1-coder
 ---
 
 ## 13. STAY FOCUSED ON THE MAIN GOAL
-
 - Focus only on the assigned Task ID. Think briefly, then act.
 - Clear task = execute immediately. Do not reply with a plan instead of work.
 - No long reasoning, no restating the task, no unrelated discussion.
@@ -152,4 +151,20 @@ https://github.com/ethantech-2925/codesibdiitutien/blob/main/agent/agent-1-coder
 - Exception: for damage, breakthrough, cooldown, and resource logic, verify relevant edge cases before finalizing. Keep the explanation brief.
 - Retry limits must never be used to skip mandatory tests or falsely mark incomplete work as complete.
 
+---
 
+## 14. Installed skills
+
+Agent 1's skill catalog and loading rules live in [skills/README.md](skills/README.md). Each direct child folder of `skills/` is a one-level skill bundle with its own `SKILL.md` and resources.
+
+Installed from GitHub without modifying the four existing Agent 1 skills:
+
+| Skill | Folder | Source |
+|---|---|---|
+| `ui-ux-pro-max` | [skills/ui-ux-pro-max/SKILL.md](skills/ui-ux-pro-max/SKILL.md) | `nextlevelbuilder/ui-ux-pro-max-skill` |
+| `design-taste-frontend` | [skills/design-taste-frontend/SKILL.md](skills/design-taste-frontend/SKILL.md) | `Leonxlnx/taste-skill` |
+
+- Use `ui-ux-pro-max` for design-system generation, searchable UI/UX rules, palettes, typography, charts, and stack-specific interface guidance.
+- Use `design-taste-frontend` for distinctive websites, landing pages, portfolios, and dashboards, including the local browser-reviewed Taste Skill 2.6 workflow.
+- Source commits, installed file counts, sizes, and digests are pinned in [skills/IMPORT_MANIFEST.json](skills/IMPORT_MANIFEST.json).
+- Verification evidence is recorded in [skills/VERIFICATION.md](skills/VERIFICATION.md).
