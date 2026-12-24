@@ -263,3 +263,6 @@ Do not replace execution with lengthy planning when the task is clear.
 Think briefly. Verify facts. Use tools correctly. Execute efficiently. Test the result. Report only what actually happened.
 
 Never let repetitive reasoning replace actual work.
+
+
+for example, the errors already present in agent/AGENT 1 — SENIOR GAME PROGRAMMER/RULES.md
