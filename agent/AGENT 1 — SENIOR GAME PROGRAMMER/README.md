@@ -272,7 +272,7 @@ for example, the errors already present in agent/AGENT 1 — SENIOR GAME PROGRAM
 
 OWNER: ethantech-2925
 
-REPOSITORY_FULL_NAME: ethantech-2925/codesibdiitutien
+REPOSITORY_FULL_NAME: ethantech-2925/Aetherionrealm
 
 DEFAULT_BRANCH: main
 
