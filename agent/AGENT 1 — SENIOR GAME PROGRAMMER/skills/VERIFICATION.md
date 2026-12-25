@@ -91,3 +91,38 @@ After the commits below, GitHub MCP was used to re-read `main`, enumerate the in
 ## Result
 
 **PASS** — both requested GitHub skills are present as complete direct-child bundles under Agent 1's skill root, both are discoverable and fully loadable by the DSH filesystem provider, their scripts execute, the upstream payloads match their pinned commits, and the pre-existing Agent 1 skills were not modified.
+
+---
+
+## Impeccable 4.13.21 — remote-readable guidance import (2026-12-25)
+
+### Source snapshot
+
+| Skill | Source repository | Source tag / commit | Source path | Upstream version |
+|---|---|---|---|---|
+| `impeccable` | `pbakaus/impeccable` | `skill-v4.13.21` / `2160106898cabc7f9ba307d0dc02f1facd055cd2` | `.dsh/skills/impeccable` | 4.13.21 (beta) |
+
+### Branch and import scope
+
+- Dedicated branch: `agent1/import-impeccable-v4.13.21`, created by GitHub MCP from `main` at `66e18efcffc3274e623057d2a7e44e6950fe32ff`.
+- Import commit: `00a61d2c1af2ec95a7167d26b966865b9a3a4d8f` — GitHub MCP `push_files` added 54 files under `agent/AGENT 1 — SENIOR GAME PROGRAMMER/skills/impeccable/`.
+- Scope: remote-readable guidance only. Imported the original DSH-build `SKILL.md`, all 49 Markdown files under `reference/` (including `degraded/`), upstream `LICENSE`, `NOTICE.md`, and upstream README preserved as `UPSTREAM_README.md`, plus an importer-added `IMPORT_NOTES.md`.
+- Deliberately excluded: `scripts/` runtime launchers/code/metadata/data and `dsh-plugin/` optional local hook plugin. No binary, installation script, dependency, or local plugin was copied; no npm or local installation command was run.
+- The existing skill directories were not edited. `ui-ux-pro-max` retained tree SHA `aafb883d99cdbeb9d7d57ce3baf24e49859f0785`; `design-taste-frontend` remained absent on both the base and the branch, as it was before this import.
+
+### GitHub MCP post-write verification — PASS
+
+- Enumerated the full tree at import commit `00a61d2c1af2ec95a7167d26b966865b9a3a4d8f` through GitHub MCP: exactly **54 files**; the exact top-level set is `SKILL.md`, `reference/`, `LICENSE`, `NOTICE.md`, `UPSTREAM_README.md`, and `IMPORT_NOTES.md`. No `scripts/` or `dsh-plugin/` path exists.
+- Re-read every one of the **53 upstream files** from the import commit and the pinned source tag through GitHub MCP. All 53 matched byte-for-byte, and all 53 Git blob SHAs matched between source and destination.
+- Re-read the importer-added `IMPORT_NOTES.md` through GitHub MCP. Total verified payload: **454,182 bytes**. Recomputed tree digest with the manifest's method: `7f33828177df69c6f221f755354b7b519d172f8e475d461a02253c9628447610` — matches.
+- GitHub MCP commit metadata for the import lists exactly 54 files changed, all additions under the destination folder; no file outside it was touched by the import commit.
+- Source tag resolution (`skill-v4.13.21` → `2160106898cabc7f9ba307d0dc02f1facd055cd2`) was confirmed through GitHub MCP.
+- Completed without cloning or downloading either repository and without executing local installation instructions.
+
+### Unavailable without local execution
+
+The remote-readable copy supports reading and reasoning from Impeccable's design direction, playbooks, critique rubrics, audit structure, and documentation guidance. The executable engine, launcher, browser/live runtime, detector scan/SARIF output, screenshots and measurement, motion and native capture, image/font helpers, served question pages, state storage, network catalog/update/telemetry features, report storage, and the optional DSH edit hook require local runtime components that were intentionally not imported. See `impeccable/IMPORT_NOTES.md` for the full list and the launcher-unavailable fallback.
+
+### Result
+
+**PASS** — the complete guidance bundle is present and byte-verified through GitHub MCP; executable functionality is explicitly not claimed and remains unavailable in this documentation-only import.

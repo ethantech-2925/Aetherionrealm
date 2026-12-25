@@ -24,6 +24,33 @@
       "installed_files": 3532,
       "installed_bytes": 117244564,
       "tree_sha256": "3d364d8f6474bf961ce267f6a23c362cb315228463f57ca781469f0f85ee58bf"
+    },
+    "impeccable": {
+      "source_repository": "https://github.com/pbakaus/impeccable",
+      "source_tag": "skill-v4.13.21",
+      "source_commit": "2160106898cabc7f9ba307d0dc02f1facd055cd2",
+      "source_path": ".dsh/skills/impeccable",
+      "upstream_version": "4.13.21 (beta)",
+      "license": "Apache-2.0; upstream LICENSE, NOTICE.md, and README.md copied verbatim (README.md stored as UPSTREAM_README.md)",
+      "import_scope": "remote-readable guidance only; no binaries, launchers, dependencies, or installable DSH plugin",
+      "payload_check": "GitHub MCP re-read of all 53 upstream files matched the pinned source byte-for-byte; importer-added IMPORT_NOTES.md was also re-read",
+      "import_commit": "00a61d2c1af2ec95a7167d26b966865b9a3a4d8f",
+      "imported_files": 54,
+      "imported_bytes": 454182,
+      "tree_sha256": "7f33828177df69c6f221f755354b7b519d172f8e475d461a02253c9628447610",
+      "tree_digest_method": "SHA-256 over sorted relative paths and contents: for each file, UTF-8(path) + NUL + UTF-8(content) + NUL",
+      "excluded_paths": [
+        "dsh-plugin/",
+        "scripts/impeccable",
+        "scripts/impeccable.cmd",
+        "scripts/live-browser*.js",
+        "scripts/modern-screenshot.umd.js",
+        "scripts/engine-checksums.txt",
+        "scripts/VERSION",
+        "scripts/command-metadata.json",
+        "scripts/data/font-index.json",
+        "scripts/data/font-index-failures.json"
+      ]
     }
   }
 }

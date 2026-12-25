@@ -14,6 +14,7 @@ DSH's filesystem provider accepts this one-level directory-bundle layout when th
 | [testing-and-verification](testing-and-verification/SKILL.md) | `testing-and-verification` | Test implemented changes, check regressions, and report evidence. | Pre-existing in Agent 1 |
 | [ui-ux-pro-max](ui-ux-pro-max/SKILL.md) | `ui-ux-pro-max` | Design, build, review, or fix web, mobile, and desktop interfaces using searchable UI/UX data and stack guidance. | GitHub: `nextlevelbuilder/ui-ux-pro-max-skill` |
 | [design-taste-frontend](design-taste-frontend/SKILL.md) | `design-taste-frontend` | Design, build, or critique distinctive websites, landing pages, portfolios, and dashboards, including local browser review. | GitHub: `Leonxlnx/taste-skill` |
+| [impeccable](impeccable/SKILL.md) | `impeccable` | Design, redesign, critique, audit, polish, or otherwise improve frontend interfaces using Impeccable's playbooks, rubrics, and design guidance. Remote-readable guidance only; engine-driven checks require local execution. | GitHub: `pbakaus/impeccable` |
 
 The four pre-existing skills were not modified during this installation.
 
@@ -58,9 +59,21 @@ node "agent/AGENT 1 — SENIOR GAME PROGRAMMER/skills/design-taste-frontend/scri
 
 The bundle also contains its writing guide at `references/writing.md`. The upstream repository separately offers an independent `taste-copywriting` skill; it was not added as a third Agent 1 skill because the requested design skill already carries that guide and does not depend on the separate bundle.
 
+### impeccable
+
+- **Install path:** `skills/impeccable/`
+- **Source:** `pbakaus/impeccable` at tag `skill-v4.13.21` (commit `2160106898cabc7f9ba307d0dc02f1facd055cd2`)
+- **Upstream path:** `.dsh/skills/impeccable`
+- **Upstream version:** Impeccable 4.13.21 (beta)
+- **Import scope:** remote-readable guidance only. The preserved instructions and playbooks can be read through GitHub MCP, but this is not an executable skill runtime.
+- **Included payload:** 54 files, 454,182 bytes: `SKILL.md`, 49 files under `reference/` (including `reference/degraded/`), the upstream Apache-2.0 `LICENSE`, `NOTICE.md`, the upstream README preserved as `UPSTREAM_README.md`, and the importer's `IMPORT_NOTES.md`. The 53 upstream files are byte-for-byte identical to the pinned source.
+- **Intentionally excluded:** `scripts/` (engine launchers, browser/runtime helpers, checksum/runtime metadata, and font-index data) and `dsh-plugin/` (optional local hook plugin), plus every part of the repository outside the DSH skill bundle. No binary, dependency, or installation script was imported.
+- **Local execution is unavailable:** `context`, `pin`, `doctor`, detector scans, screenshots/measurement/motion capture, live browser variants and `generate`, component review, served questions, concept/build state, font fetching, image generation, report storage, network/update/telemetry operations, and the edit hook all require the missing local engine or plugin. Follow `SKILL.md`'s launcher-unavailable fallback and use the written guidance with available local tools. See `impeccable/IMPORT_NOTES.md`.
+- **Read next:** `impeccable/SKILL.md`, then its `reference/` playbook.
 ## Change discipline
 
 - Keep upstream resources intact when updating a GitHub skill; do not replace a bundle with only its `SKILL.md`.
 - If an upstream update touches an existing skill, review and preserve local adaptations before replacing anything.
 - Do not edit or remove the four pre-existing skills as part of a UI/UX skill update.
+- Keep documentation-only imports honest: when launchers, binaries, or a local hook plugin are omitted, mark the import remote-readable only and record which features are unavailable instead of implying that they can run.
 - Record any future upstream commit change, counts, and verification results in the manifest and verification log.
