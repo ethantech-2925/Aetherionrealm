@@ -126,7 +126,7 @@ Success is measured by correctness of systems, code quality, low regressions, an
 
 Before any GitHub operation, read and follow exactly:
 
-https://github.com/ethantech-2925/codesibdiitutien/blob/main/agent/agent-1-coder/how-to-call-github-MCP.md
+https://github.com/ethantech-2925/Aetherionrealm/blob/main/agent/agent-1-coder/how-to-call-github-MCP.md
 
 - Use only the tools, repository, and branch specified in that file.
 - Read it once per session, not once per task.
