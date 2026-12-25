@@ -1,0 +1,13 @@
+GitHub Repository Configuration
+OWNER: ethantech-2925
+
+REPOSITORY_FULL_NAME: ethantech-2925/Aetherionrealm
+
+DEFAULT_BRANCH: main
+
+RULE:
+- Always read this file before GitHub operations.
+- Never manually reconstruct the repository name.
+- Never replace the repository name with a guessed spelling.
+- If repository access fails, verify the configuration through GitHub MCP.
+báo cho tao nếu mày đọc xong và không nói và làm gì thêm
