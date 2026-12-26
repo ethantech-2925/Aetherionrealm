@@ -47,15 +47,13 @@ export default function SettingsPanel({
         Cài đặt
       </h1>
 
-      {/* ---------- Âm thanh (pre-config: no audio system yet) ---------- */}
+      {/* ---------- Âm thanh (Web Audio API) ---------- */}
       <div className="settings-group">
         <p className="settings-group__title">Âm thanh</p>
         <label className="settings__row">
           <span className="settings__label">
             Âm lượng chính
-            <span className="settings__hint">
-              Chưa có hệ thống âm thanh — giá trị được lưu sẵn.
-            </span>
+            <span className="settings__hint">Điều chỉnh tổng âm lượng nhạc nền và hiệu ứng.</span>
           </span>
           <span className="settings__control">
             <input
@@ -73,7 +71,7 @@ export default function SettingsPanel({
         <label className="settings__row">
           <span className="settings__label">
             Nhạc nền
-            <span className="settings__hint">Chưa có hệ thống âm thanh — giá trị được lưu sẵn.</span>
+            <span className="settings__hint">Âm lượng nhạc nền ngũ cung cổ phong.</span>
           </span>
           <span className="settings__control">
             <input
@@ -91,7 +89,7 @@ export default function SettingsPanel({
         <label className="settings__row">
           <span className="settings__label">
             Hiệu ứng âm thanh
-            <span className="settings__hint">Chưa có hệ thống âm thanh — giá trị được lưu sẵn.</span>
+            <span className="settings__hint">Tiếng lướt nút, kiếm khí và Xuân Thu Thiền.</span>
           </span>
           <span className="settings__control">
             <input
@@ -115,7 +113,7 @@ export default function SettingsPanel({
           <span className="settings__label">
             Chất lượng đồ họa
             <span className="settings__hint">
-              Chưa có hệ thống đồ họa — giá trị được lưu sẵn.
+              Điều chỉnh mật độ sao, đom đóm, sương mù và tia sáng trăng 2D Pixel.
             </span>
           </span>
           <select
