@@ -128,6 +128,30 @@ export function playErrorSfx(settings: Pick<SettingsState, 'masterVolume' | 'sfx
   osc.stop(now + 0.15);
 }
 
+export function playCicadaChimeSfx(settings: Pick<SettingsState, 'masterVolume' | 'sfxVolume'>): void {
+  const volume = getSfxVol(settings);
+  if (volume <= 0.001) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+  const notes = [880, 1174.66, 1318.51]; // A5, D6, E6 — crisp jade time-chime
+  notes.forEach((freq, idx) => {
+    const start = now + idx * 0.045;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.001, start);
+    gain.gain.linearRampToValueAtTime(0.09 * volume, start + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.32);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + 0.34);
+  });
+}
+
 export function updateBgmVolume(settings: Pick<SettingsState, 'masterVolume' | 'musicVolume'>): void {
   if (!bgmGain || !audioCtx) return;
   const vol = getMusicVol(settings);
