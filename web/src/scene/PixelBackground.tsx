@@ -254,7 +254,7 @@ export default function PixelBackground({
       const size: 1 | 2 = i % 9 === 0 ? 2 : 1;
       const cross = i % 13 === 0;
       const color = i % 5 === 0 ? '#e8d5a3' : i % 7 === 0 ? '#a5d2b8' : '#f2ecdd';
-      return { rx, ry, size, cross, color, speed: 1.5 + hash(i) * 2.5, phase: hash(i * 4.1) * Math.PI * 2 };
+      return { rx, ry, size, cross, color, speed: 0.7 + hash(i) * 1.1, phase: hash(i * 4.1) * Math.PI * 2 };
     });
 
     // Organic clustered reeds & grass (never evenly spaced!)
@@ -270,8 +270,8 @@ export default function PixelBackground({
         height: tall ? 18 + Math.floor(hash(i * 7.1) * 14) : 7 + Math.floor(hash(i * 3.7) * 9),
         tall,
         phase: hash(i * 2.9) * Math.PI * 2,
-        speed: tall ? 1.5 + hash(i) * 0.8 : 2.1 + hash(i) * 0.9,
-        lean: (hash(i * 8.3) - 0.5) * 4,
+        speed: tall ? 0.75 + hash(i) * 0.45 : 1.0 + hash(i) * 0.45,
+        lean: (hash(i * 8.3) - 0.5) * 3,
       });
     }
 
@@ -330,18 +330,18 @@ export default function PixelBackground({
 
     function initDynamicEntities() {
       clouds = [
-        { x: vw * 0.1, y: vh * 0.14, w: 62, h: 9, speed: 3.5, layer: 0 },
-        { x: vw * 0.55, y: vh * 0.2, w: 78, h: 11, speed: 2.6, layer: 0 },
-        { x: vw * 0.82, y: vh * 0.12, w: 54, h: 8, speed: 4.1, layer: 0 },
-        { x: vw * 0.25, y: vh * 0.58, w: 96, h: 8, speed: 5.5, layer: 1 },
-        { x: vw * 0.7, y: vh * 0.63, w: 110, h: 9, speed: 4.8, layer: 1 },
+        { x: vw * 0.1, y: vh * 0.14, w: 62, h: 9, speed: 1.5, layer: 0 },
+        { x: vw * 0.55, y: vh * 0.2, w: 78, h: 11, speed: 1.2, layer: 0 },
+        { x: vw * 0.82, y: vh * 0.12, w: 54, h: 8, speed: 1.8, layer: 0 },
+        { x: vw * 0.25, y: vh * 0.58, w: 96, h: 8, speed: 2.3, layer: 1 },
+        { x: vw * 0.7, y: vh * 0.63, w: 110, h: 9, speed: 2.0, layer: 1 },
       ];
 
       fireflies = Array.from({ length: 44 }, (_, i) => ({
         x: hash(i * 4.7) * vw,
         y: vh * (0.45 + hash(i * 9.1) * 0.52),
-        vx: (hash(i * 3.1) - 0.5) * 8,
-        vy: -(4 + hash(i * 6.3) * 8),
+        vx: (hash(i * 3.1) - 0.5) * 3.5,
+        vy: -(1.8 + hash(i * 6.3) * 3.2),
         phase: hash(i * 11.3) * Math.PI * 2,
         jade: i % 2 === 0,
       }));
@@ -433,8 +433,8 @@ export default function PixelBackground({
 
       if (!isReduced) {
         elapsed += dt;
-        parX += (targetPx - parX) * Math.min(1, dt * 4);
-        parY += (targetPy - parY) * Math.min(1, dt * 4);
+        parX += (targetPx - parX) * Math.min(1, dt * 2.2);
+        parY += (targetPy - parY) * Math.min(1, dt * 2.2);
       } else {
         parX = 0;
         parY = 0;
@@ -450,14 +450,14 @@ export default function PixelBackground({
       const starCount = quality === 'low' ? 40 : quality === 'medium' ? 62 : stars.length;
       for (let i = 0; i < starCount; i++) {
         const s = stars[i];
-        const sx = Math.round(s.rx * vw - parX * 1.5);
-        const sy = Math.round(s.ry * vh - parY * 1);
-        const tw = isReduced ? 0.65 : 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(elapsed * s.speed + s.phase));
+        const sx = Math.round(s.rx * vw - parX * 0.8);
+        const sy = Math.round(s.ry * vh - parY * 0.6);
+        const tw = isReduced ? 0.65 : 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(elapsed * s.speed + s.phase));
         ctx.globalAlpha = tw;
         ctx.fillStyle = s.color;
         ctx.fillRect(sx, sy, s.size, s.size);
-        if (s.cross && tw > 0.65) {
-          ctx.globalAlpha = tw * 0.55;
+        if (s.cross && tw > 0.72) {
+          ctx.globalAlpha = tw * 0.5;
           ctx.fillRect(sx - 1, sy, s.size + 2, 1);
           ctx.fillRect(sx, sy - 1, 1, s.size + 2);
         }
@@ -468,14 +468,14 @@ export default function PixelBackground({
       if (!isReduced) {
         nextShootTime -= dt;
         if (nextShootTime <= 0) {
-          nextShootTime = quality === 'high' ? 3.5 + Math.random() * 4 : 6 + Math.random() * 6;
+          nextShootTime = quality === 'high' ? 6.5 + Math.random() * 5.5 : 10 + Math.random() * 7;
           shootingStars.push({
             x: vw * (0.05 + Math.random() * 0.65),
             y: vh * (0.04 + Math.random() * 0.2),
-            vx: 135 + Math.random() * 45,
-            vy: 42 + Math.random() * 20,
+            vx: 95 + Math.random() * 30,
+            vy: 30 + Math.random() * 14,
             life: 0,
-            maxLife: 0.75,
+            maxLife: 0.9,
           });
         }
       }
@@ -490,7 +490,7 @@ export default function PixelBackground({
         }
         const a = Math.sin((st.life / st.maxLife) * Math.PI);
         for (let t = 0; t < 12; t++) {
-          ctx.globalAlpha = a * (1 - t / 12) * 0.9;
+          ctx.globalAlpha = a * (1 - t / 12) * 0.82;
           ctx.fillStyle = t < 2 ? '#f2ecdd' : t < 6 ? '#e8d5a3' : '#5fa79a';
           ctx.fillRect(Math.round(st.x - t * 2.2), Math.round(st.y - t * 0.7), 2, 1);
         }
@@ -498,10 +498,10 @@ export default function PixelBackground({
       ctx.globalAlpha = 1;
 
       // 3. Detailed Pixel Moon + Stepped Halo + Diagonal Moonlight Rays
-      const moonX = Math.round(vw * 0.80 - parX * 2.5);
-      const moonY = Math.round(vh * 0.17 - parY * 2);
+      const moonX = Math.round(vw * 0.80 - parX * 1.4);
+      const moonY = Math.round(vh * 0.17 - parY * 1.0);
       const moonR = vw < 260 ? 11 : 16;
-      const moonPulse = isReduced ? 1 : 0.92 + 0.08 * Math.sin(elapsed * 1.4);
+      const moonPulse = isReduced ? 1 : 0.95 + 0.05 * Math.sin(elapsed * 0.75);
 
       // Diagonal moonlight god rays (medium & high)
       if (quality !== 'low') {
@@ -545,8 +545,8 @@ export default function PixelBackground({
           c.x += c.speed * dt;
           if (c.x - c.w > vw + 20) c.x = -c.w - 10;
         }
-        const cx = Math.round(c.x - parX * 4);
-        const cy = Math.round(c.y - parY * 2);
+        const cx = Math.round(c.x - parX * 2.2);
+        const cy = Math.round(c.y - parY * 1.0);
         ctx.fillStyle = 'rgba(26, 48, 62, 0.55)';
         ctx.fillRect(cx, cy, c.w, c.h);
         ctx.fillRect(cx + 8, cy - 3, c.w - 18, 3);
@@ -558,8 +558,8 @@ export default function PixelBackground({
 
       // 5. Parallax Mountain Ridges (Thanh Mao Sơn)
       const horizonY = Math.round(vh * 0.76);
-      drawMountainRidge(horizonY - 26, 26, 1.4, parX * 4, '#112232', 'rgba(165,210,184,0.12)', false);
-      drawMountainRidge(horizonY - 12, 22, 4.2, parX * 7, '#0c1824', 'rgba(110,156,129,0.12)', true);
+      drawMountainRidge(horizonY - 26, 26, 1.4, parX * 2.2, '#112232', 'rgba(165,210,184,0.12)', false);
+      drawMountainRidge(horizonY - 12, 22, 4.2, parX * 3.8, '#0c1824', 'rgba(110,156,129,0.12)', true);
 
       // Low mountain mist layer (clouds layer 1)
       if (quality !== 'low') {
@@ -569,7 +569,7 @@ export default function PixelBackground({
             c.x += c.speed * dt;
             if (c.x - c.w > vw + 20) c.x = -c.w - 10;
           }
-          const cx = Math.round(c.x - parX * 8);
+          const cx = Math.round(c.x - parX * 4.2);
           const cy = Math.round(horizonY - 14 + (c.y % 10));
           ctx.fillStyle = 'rgba(110, 156, 129, 0.08)';
           ctx.fillRect(cx, cy, c.w, 6);
@@ -585,15 +585,15 @@ export default function PixelBackground({
       // Horizontal pixel shimmer lines under moon
       for (let wy = 0; wy < waterH; wy += 2) {
         const depth = wy / Math.max(1, waterH);
-        const wave = Math.sin(elapsed * 2.4 + wy * 0.65) * (3 + depth * 6);
-        const rw = Math.max(6, Math.round(moonR * 1.4 * (1 - depth * 0.45) + Math.sin(elapsed * 3 + wy) * 3));
+        const wave = Math.sin(elapsed * 1.15 + wy * 0.55) * (1.4 + depth * 2.8);
+        const rw = Math.max(6, Math.round(moonR * 1.4 * (1 - depth * 0.45) + Math.sin(elapsed * 1.4 + wy) * 1.6));
         ctx.fillStyle = wy % 4 === 0 ? 'rgba(232, 213, 163, 0.24)' : 'rgba(143, 184, 160, 0.16)';
         ctx.fillRect(Math.round(moonX - rw / 2 + wave), waterTop + wy, rw, 1);
       }
 
       // 7. Mid-Near Cliffs + Ancient Pines + Cổ Nguyệt Phương Nguyên
       // Left pine cliff
-      const leftCliffX = Math.round(-parX * 10);
+      const leftCliffX = Math.round(-parX * 5.2);
       ctx.fillStyle = '#09111a';
       ctx.fillRect(leftCliffX, horizonY - 12, Math.round(vw * 0.18), 32);
       ctx.fillRect(leftCliffX, horizonY - 20, Math.round(vw * 0.11), 12);
@@ -602,7 +602,7 @@ export default function PixelBackground({
 
       // Right cliff + Pine + Cổ Nguyệt Phương Nguyên + Ngũ Chỉ Quyền Tâm Kiếm
       const cliffRightW = Math.round(vw * 0.22);
-      const cliffX = Math.round(vw - cliffRightW - parX * 10);
+      const cliffX = Math.round(vw - cliffRightW - parX * 5.2);
       const cliffY = horizonY - 16;
       ctx.fillStyle = '#081018';
       ctx.fillRect(cliffX, cliffY, cliffRightW + 16, 36);
@@ -617,7 +617,7 @@ export default function PixelBackground({
       // Cổ Nguyệt Phương Nguyên standing on cliff edge (x = cliffX + 20, y = cliffY - 8)
       const fyX = cliffX + 22;
       const fyY = cliffY - 8;
-      const cloakWave = isReduced ? 0 : Math.round(Math.sin(elapsed * 3.8) * 1.4);
+      const cloakWave = isReduced ? 0 : Math.round(Math.sin(elapsed * 1.8) * 0.9);
       // Dark robes & hair
       ctx.fillStyle = '#121b28';
       ctx.fillRect(fyX, fyY - 14, 4, 4); // head
@@ -634,7 +634,7 @@ export default function PixelBackground({
       ctx.fillRect(fyX + 3, fyY - 14, 1, 4);
       ctx.fillRect(fyX + 4, fyY - 10, 1, 8);
       // Extended hand & Ngũ Chỉ Quyền Tâm Kiếm (sword-chi pillars)
-      ctx.globalAlpha = 0.55 + (isReduced ? 0 : 0.25 * Math.sin(elapsed * 4.2));
+      ctx.globalAlpha = 0.58 + (isReduced ? 0 : 0.16 * Math.sin(elapsed * 2.0));
       ctx.fillStyle = '#5fa79a';
       ctx.fillRect(fyX - 5, fyY - 20, 1, 13);
       ctx.fillStyle = '#e8d5a3';
@@ -647,16 +647,16 @@ export default function PixelBackground({
       ctx.fillRect(0, groundY, vw, 14);
       // Uneven pixel rocks along foreground bank
       ctx.fillStyle = '#0c151d';
-      ctx.fillRect(Math.round(vw * 0.08 - parX * 14), groundY - 3, 18, 4);
-      ctx.fillRect(Math.round(vw * 0.84 - parX * 14), groundY - 4, 24, 5);
+      ctx.fillRect(Math.round(vw * 0.08 - parX * 7.2), groundY - 3, 18, 4);
+      ctx.fillRect(Math.round(vw * 0.84 - parX * 7.2), groundY - 4, 24, 5);
       ctx.fillStyle = '#1a2d33';
-      ctx.fillRect(Math.round(vw * 0.08 - parX * 14), groundY - 3, 14, 1);
-      ctx.fillRect(Math.round(vw * 0.84 - parX * 14), groundY - 4, 18, 1);
+      ctx.fillRect(Math.round(vw * 0.08 - parX * 7.2), groundY - 3, 14, 1);
+      ctx.fillRect(Math.round(vw * 0.84 - parX * 7.2), groundY - 4, 18, 1);
 
       // Swaying pixel grass tufts & tall cỏ lau reeds
       for (const r of reeds) {
-        const bx = Math.round(r.rx * vw - parX * 14);
-        const sway = isReduced ? r.lean * 0.5 : Math.sin(elapsed * r.speed + r.phase) * (r.tall ? 3.2 : 1.6) + r.lean;
+        const bx = Math.round(r.rx * vw - parX * 7.2);
+        const sway = isReduced ? r.lean * 0.5 : Math.sin(elapsed * r.speed + r.phase) * (r.tall ? 1.8 : 0.9) + r.lean;
         const steps = r.height;
         for (let s = 0; s < steps; s++) {
           const prog = s / steps;
@@ -689,7 +689,7 @@ export default function PixelBackground({
       for (let i = 0; i < fireflyCount; i++) {
         const f = fireflies[i];
         if (!isReduced) {
-          f.x += (f.vx + Math.sin(elapsed * 1.4 + f.phase) * 7) * dt;
+          f.x += (f.vx + Math.sin(elapsed * 0.8 + f.phase) * 3.2) * dt;
           f.y += f.vy * dt;
           if (f.y < vh * 0.15) {
             f.y = vh - 6;
@@ -698,9 +698,9 @@ export default function PixelBackground({
           if (f.x < -4) f.x = vw + 2;
           if (f.x > vw + 4) f.x = -2;
         }
-        const fx = Math.round(f.x - parX * 12);
-        const fy = Math.round(f.y - parY * 6);
-        const glow = isReduced ? 0.65 : 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(elapsed * 3.2 + f.phase));
+        const fx = Math.round(f.x - parX * 6);
+        const fy = Math.round(f.y - parY * 3);
+        const glow = isReduced ? 0.65 : 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(elapsed * 1.6 + f.phase));
         // Stepped pixel glow halo
         ctx.globalAlpha = glow * 0.22;
         ctx.fillStyle = f.jade ? '#5fa79a' : '#d8ba6a';
