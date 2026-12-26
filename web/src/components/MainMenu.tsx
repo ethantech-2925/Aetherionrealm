@@ -1,11 +1,14 @@
-// Main Menu component (T05) — navigation per web/DESIGN.md §5/§7.
-// Unavailable features get honest disabled states with a visible reason;
-// no backend functionality is invented. Title is PLACEHOLDER (DESIGN.md §13).
+// Main Menu component (T06) — navigation per web/DESIGN.md §5/§7.
+// Continue/Character/Cultivation stay honestly disabled (no systems yet);
+// New Game and Load Game open their T06 flows. No backend invented.
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import Button from './Button';
+import LoadGamePanel from './LoadGamePanel';
+import NewGamePanel from './NewGamePanel';
 import SettingsPanel from './SettingsPanel';
+import { LockIcon } from './icons';
 
-type Screen = 'menu' | 'settings';
+type Screen = 'menu' | 'settings' | 'new-game' | 'load-game';
 
 interface MenuEntry {
   id: 'continue' | 'new-game' | 'load-game' | 'character' | 'cultivation' | 'settings' | 'exit';
@@ -15,29 +18,13 @@ interface MenuEntry {
 
 const ENTRIES: MenuEntry[] = [
   { id: 'continue', label: 'Tiếp tục', reason: 'Chưa có ván lưu' },
-  { id: 'new-game', label: 'Ván mới', reason: 'Chưa có hệ thống gameplay' },
-  { id: 'load-game', label: 'Tải game', reason: 'Chưa có hệ thống lưu' },
+  { id: 'new-game', label: 'Ván mới' },
+  { id: 'load-game', label: 'Tải game' },
   { id: 'character', label: 'Nhân vật', reason: 'Chưa có hệ thống nhân vật' },
   { id: 'cultivation', label: 'Tu luyện', reason: 'Chưa có hệ thống tu luyện' },
   { id: 'settings', label: 'Cài đặt' },
   { id: 'exit', label: 'Thoát game' },
 ];
-
-const LockIcon = () => (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    aria-hidden="true"
-  >
-    <rect x="4" y="11" width="16" height="9" rx="1" />
-    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-  </svg>
-);
 
 export default function MainMenu() {
   const [screen, setScreen] = useState<Screen>('menu');
@@ -79,7 +66,13 @@ export default function MainMenu() {
 
   function handleRowClick(id: MenuEntry['id']) {
     if (id === 'settings') setScreen('settings');
+    else if (id === 'new-game') setScreen('new-game');
+    else if (id === 'load-game') setScreen('load-game');
     else if (id === 'exit') handleExit();
+  }
+
+  function handleBack() {
+    setScreen('menu');
   }
 
   return (
@@ -91,9 +84,10 @@ export default function MainMenu() {
       </div>
 
       <div className="menu-column">
-        {screen === 'settings' ? (
-          <SettingsPanel onBack={() => setScreen('menu')} />
-        ) : (
+        {screen === 'settings' && <SettingsPanel onBack={handleBack} />}
+        {screen === 'new-game' && <NewGamePanel onBack={handleBack} />}
+        {screen === 'load-game' && <LoadGamePanel onBack={handleBack} />}
+        {screen === 'menu' && (
           <>
             <header className="title-block">
               <p className="eyebrow">Menu chính</p>
