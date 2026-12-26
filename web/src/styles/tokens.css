@@ -1,0 +1,129 @@
+/* =========================================================================
+   Cultivation Game — Main Menu design tokens
+   Source of truth : web/DESIGN.md (v1.0-draft · Task T02)
+   Scope           : tokens only — no component styles, no font @import.
+   Fonts are loaded via <link> in index.html at implementation time
+   (Cormorant Garamond 500/600/700, Be Vietnam Pro 400/500/600, Cinzel 600).
+
+   Breakpoints (documented only — CSS vars cannot be used in @media):
+   sm 640px · md 768px · lg 1024px  (DESIGN.md §11)
+   ========================================================================= */
+
+:root {
+  /* ---------- Color · raw scales (§1) ---------- */
+  --ink-950: #0e1116;
+  --ink-900: #14181f;
+  --ink-850: #191e26;
+  --ink-800: #1f252e;
+  --ink-700: #2a323d;
+  --ink-600: #39424e;
+
+  --gold-300: #e8d5a3;
+  --gold-400: #d9bc7a;
+  --gold-500: #c9a962;
+  --gold-600: #a8874a;
+  --gold-700: #7e6537;
+
+  --jade-400: #8fb8a0;
+  --jade-500: #6e9c81;
+  --jade-700: #46695a;
+
+  --cinnabar-500: #c05345;
+  --cinnabar-600: #9c3f33;
+
+  --paper-100: #f2ecdd;
+  --paper-300: #d8cfbb;
+  --paper-500: #a29a87;
+
+  /* ---------- Color · semantic aliases (§1) ---------- */
+  --color-bg: var(--ink-900);
+  --color-surface: var(--ink-800);
+  --color-surface-raised: var(--ink-700);
+  --color-text: var(--paper-100);
+  --color-text-secondary: var(--paper-300);
+  --color-text-muted: var(--paper-500);
+  --color-accent: var(--gold-500);
+  --color-accent-hover: var(--gold-400);
+  --color-accent-pressed: var(--gold-600);
+  --color-accent-contrast: var(--ink-950);
+  --color-secondary: var(--jade-500);
+  --color-danger: var(--cinnabar-600);
+  --color-danger-text: var(--cinnabar-500); /* large text only — ~3.3:1 on ink-900 */
+  --color-focus: var(--gold-400);
+  --color-border: rgb(201 169 98 / 0.22); /* gold-500 @ .22 */
+  --color-border-soft: rgb(242 236 221 / 0.08);
+
+  /* ---------- Typography · families (§2) ---------- */
+  --font-family-display: "Cormorant Garamond", "Noto Serif SC", serif;
+  --font-family-body: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-family-label: "Cinzel", "Be Vietnam Pro", serif; /* Latin-only labels; VN → body */
+
+  /* ---------- Typography · hierarchy (§3) ---------- */
+  /* font shorthand: weight size/line-height family */
+  --font-display-xl: 700 clamp(2.5rem, 5vw + 1rem, 4.25rem) / 1.05 var(--font-family-display);
+  --font-display-lg: 600 clamp(1.875rem, 3.5vw, 2.75rem) / 1.15 var(--font-family-display);
+  --font-heading: 600 1.375rem / 1.25 var(--font-family-display);
+  --font-menu: 600 1.25rem / 1.2 var(--font-family-display);
+  --font-body: 400 1rem / 1.65 var(--font-family-body);
+  --font-body-sm: 400 0.875rem / 1.55 var(--font-family-body);
+  --font-button: 600 0.9375rem / 1 var(--font-family-body);
+  --font-label: 600 0.75rem / 1.2 var(--font-family-label);
+  --font-micro: 500 0.75rem / 1.4 var(--font-family-body);
+
+  /* tracking companions for the scale above */
+  --tracking-display-xl: 0.01em;
+  --tracking-display-lg: 0.02em;
+  --tracking-heading: 0.03em;
+  --tracking-menu: 0.04em;
+  --tracking-button: 0.02em;
+  --tracking-label: 0.18em; /* Latin labels (Cinzel) */
+  --tracking-label-vn: 0.12em; /* Vietnamese labels (Be Vietnam Pro) */
+  --tracking-micro: 0.04em;
+
+  /* ---------- Spacing scale · 4 px base (§4) ---------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+
+  /* ---------- Layout (§5) ---------- */
+  --column-max: 34rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+  --target-min: 44px;
+  --row-min-height: 48px;
+
+  /* ---------- Radius, shadow (§8) ---------- */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --shadow-panel: 0 8px 32px rgb(0 0 0 / 0.45);
+  --shadow-ambient-sm: 0 2px 8px rgb(0 0 0 / 0.35);
+
+  /* ---------- Motion (§10) ---------- */
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+
+  /* ---------- Focus ring (§10) ---------- */
+  --focus-ring-width: 2px;
+  --focus-ring-style: solid;
+  --focus-ring-color: var(--color-focus);
+  --focus-ring-offset: 2px;
+
+  /* ---------- Layering (§5, §8) ---------- */
+  --z-art: 0;
+  --z-content: 1;
+  --z-modal: 50;
+}
+
+/* Reduced motion: components must disable transforms/timing (§10). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0.01ms;
+    --motion-base: 0.01ms;
+  }
+}
