@@ -125,9 +125,11 @@ export interface ArenaEvents {
 
 export interface ArenaState {
   perspective: PerspectiveMode;
-  width: number;
+  width: number; // total world width (760px)
+  viewportWidth: number; // visible pixel camera width (480px)
   height: number;
   groundY: number;
+  cameraX: number;
   platforms: Platform[];
   player: Fighter;
   bot: Fighter;
@@ -181,9 +183,10 @@ export const SKILL_CONFIG = {
   },
 } as const;
 
-export const ARENA_WIDTH = 480;
+export const ARENA_VIEW_WIDTH = 480;
+export const ARENA_WIDTH = 760;
 export const ARENA_HEIGHT = 270;
-export const ARENA_GROUND_Y = 232;
+export const ARENA_GROUND_Y = 202;
 
 export function createEmptyInput(): InputState {
   return {
