@@ -452,19 +452,54 @@ export function renderArena(
   }
   ctx.globalAlpha = 1;
 
-  // Projectiles (Nguyệt Quang Cổ)
+  // Projectiles (Nguyệt Quang Cổ · Phi Kiếm Cổ · Kiếm Lãng Cổ)
   for (const p of state.projectiles) {
     const px = Math.round(p.x);
     const py = Math.round(p.y);
     const dir = Math.sign(p.vx);
-    ctx.fillStyle = 'rgba(165, 210, 184, 0.24)';
-    ctx.fillRect(px - dir * 8, py + 1, 12, 8);
-    ctx.fillStyle = p.color;
-    ctx.fillRect(px + (dir > 0 ? 4 : 2), py, 6, 2);
-    ctx.fillRect(px + (dir > 0 ? 7 : 0), py + 2, 5, 6);
-    ctx.fillRect(px + (dir > 0 ? 4 : 2), py + 8, 6, 2);
-    ctx.fillStyle = '#f2ecdd';
-    ctx.fillRect(px + (dir > 0 ? 9 : 1), py + 3, 2, 4);
+
+    if (p.kind === 'flying_sword') {
+      // Phi Kiếm Cổ (Thất chuyển): razor-sharp cyan-white-gold sword beam tearing air
+      ctx.fillStyle = 'rgba(126, 240, 232, 0.25)';
+      ctx.fillRect(px - dir * 18, py, p.w + 18, p.h);
+      ctx.fillStyle = '#5fe0d0';
+      ctx.fillRect(px, py + 1, p.w, 4);
+      ctx.fillStyle = '#f2ecdd';
+      ctx.fillRect(px + (dir > 0 ? 4 : 0), py + 2, p.w - 4, 2);
+      // Golden sword hilt / crossguard spark
+      ctx.fillStyle = '#e8d5a3';
+      ctx.fillRect(dir > 0 ? px + 2 : px + p.w - 4, py, 2, 6);
+    } else if (p.kind === 'sword_wave') {
+      // Kiếm Lãng Cổ (Thất chuyển): surging 3-crest tidal wave of sword-qi
+      const bob = Math.round(Math.sin(time * 20) * 1.5);
+      ctx.fillStyle = 'rgba(95, 224, 208, 0.22)';
+      ctx.fillRect(px - 2, py - 2, p.w + 4, p.h + 4);
+      // 3 surging pixel crests
+      ctx.fillStyle = '#2d8a8a';
+      ctx.fillRect(px, py + 10, p.w, p.h - 10);
+      ctx.fillStyle = '#5fe0d0';
+      ctx.fillRect(px + 2, py + 5 + bob, 10, p.h - 5 - bob);
+      ctx.fillRect(px + 11, py + 2 - bob, 10, p.h - 2 + bob);
+      ctx.fillRect(px + 20, py + 6 + bob, 10, p.h - 6 - bob);
+      // White-gold foam sword tips
+      ctx.fillStyle = '#f2ecdd';
+      ctx.fillRect(px + 4, py + 4 + bob, 4, 2);
+      ctx.fillRect(px + 13, py + 1 - bob, 6, 3);
+      ctx.fillRect(px + 22, py + 5 + bob, 4, 2);
+      ctx.fillStyle = '#e8d5a3';
+      ctx.fillRect(px + 14, py + 6, 4, 12);
+    } else {
+      // Nguyệt Quang Cổ: crescent pixel moonblade
+      ctx.fillStyle = 'rgba(165, 210, 184, 0.24)';
+      ctx.fillRect(px - dir * 8, py + 1, 12, 8);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(px + (dir > 0 ? 4 : 2), py, 6, 2);
+      ctx.fillRect(px + (dir > 0 ? 7 : 0), py + 2, 5, 6);
+      ctx.fillRect(px + (dir > 0 ? 4 : 2), py + 8, 6, 2);
+      ctx.fillStyle = '#f2ecdd';
+      ctx.fillRect(px + (dir > 0 ? 9 : 1), py + 3, 2, 4);
+    }
+
     if (opts.showDebug) {
       ctx.strokeStyle = '#ffdd55';
       ctx.strokeRect(px + 0.5, py + 0.5, p.w - 1, p.h - 1);

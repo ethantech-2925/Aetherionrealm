@@ -5,21 +5,20 @@
 import { useEffect, useRef, useState } from 'react';
 import Button from '../components/Button';
 import {
-  BoarFistIcon,
   ChevronLeftIcon,
   DashIcon,
-  JadeShieldIcon,
   JumpIcon,
-  MoonBladeIcon,
 } from '../components/icons';
+import { renderGuIcon } from '../components/GuLoadoutPanel';
 import { playDashSfx, playHitSfx, playShieldSfx, playSlashSfx } from '../audio/sfx';
 import type { SettingsState } from '../settings/store';
 import { createArenaState, refillFighters, stepArena } from './engine';
+import { GU_CATALOG, type GuLoadout } from './guCatalog';
 import { renderArena } from './renderer';
 import {
   ARENA_HEIGHT,
   ARENA_VIEW_WIDTH,
-  SKILL_CONFIG,
+  DASH_CONFIG,
   createEmptyInput,
   type BotMode,
   type Cooldowns,
@@ -29,6 +28,7 @@ import {
 
 interface ArenaScreenProps {
   settings: SettingsState;
+  loadout: GuLoadout;
   onBack: () => void;
 }
 
@@ -52,9 +52,9 @@ const BOT_MODE_ORDER: BotMode[] = ['dummy', 'ai', 'skibidi'];
 const JOY_MAX_RADIUS = 36;
 const JOY_DEADZONE = 11;
 
-export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
+export default function ArenaScreen({ settings, loadout, onBack }: ArenaScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const stateRef = useRef(createArenaState());
+  const stateRef = useRef(createArenaState(loadout));
   const inputRef = useRef<InputState>(createEmptyInput());
   const settingsRef = useRef(settings);
 
@@ -86,7 +86,7 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
     pQi: 100,
     bHp: 100,
     bQi: 100,
-    pCd: { dash: 0, moonblade: 0, boar: 0, jade: 0 },
+    pCd: { dash: 0, slot1: 0, slot2: 0, slot3: 0 },
     winner: null,
   });
 
@@ -131,15 +131,15 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
           break;
         case 'KeyJ':
         case 'Digit1':
-          inp.moonblade = down;
+          inp.slot1 = down;
           break;
         case 'KeyU':
         case 'Digit2':
-          inp.boar = down;
+          inp.slot2 = down;
           break;
         case 'KeyI':
         case 'Digit3':
-          inp.jade = down;
+          inp.slot3 = down;
           break;
       }
     }
@@ -238,7 +238,7 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
   }
 
   function handleRestart() {
-    stateRef.current = createArenaState();
+    stateRef.current = createArenaState(loadout);
     inputRef.current = createEmptyInput();
   }
 
@@ -307,6 +307,10 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
     };
   }
 
+  const gu1 = GU_CATALOG[loadout.slot1];
+  const gu2 = GU_CATALOG[loadout.slot2];
+  const gu3 = GU_CATALOG[loadout.slot3];
+
   const skills: Array<{
     key: keyof Cooldowns;
     label: string;
@@ -314,11 +318,23 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
     qiCost: number;
     cdMax: number;
   }> = [
-    { key: 'moonblade', ...SKILL_CONFIG.moonblade, cdMax: SKILL_CONFIG.moonblade.cooldown },
-    { key: 'boar', ...SKILL_CONFIG.boar, cdMax: SKILL_CONFIG.boar.cooldown },
-    { key: 'jade', ...SKILL_CONFIG.jade, cdMax: SKILL_CONFIG.jade.cooldown },
-    { key: 'dash', ...SKILL_CONFIG.dash, cdMax: SKILL_CONFIG.dash.cooldown },
+    { key: 'slot1', label: gu1.name, keyHint: 'J / 1', qiCost: gu1.qiCost, cdMax: gu1.cooldown },
+    { key: 'slot2', label: gu2.name, keyHint: 'U / 2', qiCost: gu2.qiCost, cdMax: gu2.cooldown },
+    { key: 'slot3', label: gu3.name, keyHint: 'I / 3', qiCost: gu3.qiCost, cdMax: gu3.cooldown },
+    {
+      key: 'dash',
+      label: DASH_CONFIG.label,
+      keyHint: DASH_CONFIG.keyHint,
+      qiCost: DASH_CONFIG.qiCost,
+      cdMax: DASH_CONFIG.cooldown,
+    },
   ];
+
+  const getSlotConfig = (key: keyof Cooldowns) => {
+    if (key === 'dash') return { cooldown: DASH_CONFIG.cooldown, qiCost: DASH_CONFIG.qiCost };
+    const gu = GU_CATALOG[loadout[key]];
+    return { cooldown: gu.cooldown, qiCost: gu.qiCost };
+  };
 
   const renderRadialBtn = (
     key: keyof Cooldowns,
@@ -327,10 +343,9 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
     icon: React.ReactNode
   ) => {
     const cd = hud.pCd[key];
-    const maxCd = SKILL_CONFIG[key].cooldown;
-    const cost = SKILL_CONFIG[key].qiCost;
-    const noQi = hud.pQi < cost;
-    const sweepDeg = cd > 0 ? Math.min(360, (cd / maxCd) * 360) : 0;
+    const cfg = getSlotConfig(key);
+    const noQi = hud.pQi < cfg.qiCost;
+    const sweepDeg = cd > 0 ? Math.min(360, (cd / cfg.cooldown) * 360) : 0;
     return (
       <button
         type="button"
@@ -527,9 +542,9 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
           </div>
         </div>
 
-        {/* Right Thumb: Compact Fan Skill Cluster (Nhảy & Lướt snug left, Bạch Thỉ & Ngọc Bì upper arc) */}
+        {/* Right Thumb: Compact Fan Skill Cluster (Nhảy & Lướt snug left, Slot 2 & Slot 3 upper arc) */}
         <div className="radial-pad" aria-label="Cụm chiêu Cổ Trùng">
-          {renderRadialBtn('moonblade', 'radial-btn--primary', 'Nguyệt', <MoonBladeIcon size={26} />)}
+          {renderRadialBtn('slot1', 'radial-btn--primary', gu1.shortName, renderGuIcon(gu1.id, 26))}
           <button
             type="button"
             className="radial-btn radial-btn--jump"
@@ -542,8 +557,8 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
             <span className="radial-btn__label">Nhảy</span>
           </button>
           {renderRadialBtn('dash', 'radial-btn--dash', 'Lướt', <DashIcon size={20} />)}
-          {renderRadialBtn('boar', 'radial-btn--boar', 'Bạch Thỉ', <BoarFistIcon size={20} />)}
-          {renderRadialBtn('jade', 'radial-btn--jade', 'Ngọc Bì', <JadeShieldIcon size={20} />)}
+          {renderRadialBtn('slot2', 'radial-btn--boar', gu2.shortName, renderGuIcon(gu2.id, 20))}
+          {renderRadialBtn('slot3', 'radial-btn--jade', gu3.shortName, renderGuIcon(gu3.id, 20))}
         </div>
       </div>
     </section>
