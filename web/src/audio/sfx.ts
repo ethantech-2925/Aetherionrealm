@@ -152,6 +152,82 @@ export function playCicadaChimeSfx(settings: Pick<SettingsState, 'masterVolume' 
   });
 }
 
+export function playSlashSfx(settings: Pick<SettingsState, 'masterVolume' | 'sfxVolume'>): void {
+  const volume = getSfxVol(settings);
+  if (volume <= 0.001) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(520, now);
+  osc.frequency.exponentialRampToValueAtTime(140, now + 0.11);
+  gain.gain.setValueAtTime(0.09 * volume, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.13);
+}
+
+export function playHitSfx(settings: Pick<SettingsState, 'masterVolume' | 'sfxVolume'>): void {
+  const volume = getSfxVol(settings);
+  if (volume <= 0.001) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'square';
+  osc.frequency.setValueAtTime(180, now);
+  osc.frequency.exponentialRampToValueAtTime(55, now + 0.09);
+  gain.gain.setValueAtTime(0.14 * volume, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.11);
+}
+
+export function playDashSfx(settings: Pick<SettingsState, 'masterVolume' | 'sfxVolume'>): void {
+  const volume = getSfxVol(settings);
+  if (volume <= 0.001) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(280, now);
+  osc.frequency.exponentialRampToValueAtTime(720, now + 0.07);
+  gain.gain.setValueAtTime(0.08 * volume, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.09);
+}
+
+export function playShieldSfx(settings: Pick<SettingsState, 'masterVolume' | 'sfxVolume'>): void {
+  const volume = getSfxVol(settings);
+  if (volume <= 0.001) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(440, now);
+  osc.frequency.exponentialRampToValueAtTime(660, now + 0.16);
+  gain.gain.setValueAtTime(0.1 * volume, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.19);
+}
+
 export function updateBgmVolume(settings: Pick<SettingsState, 'masterVolume' | 'musicVolume'>): void {
   if (!bgmGain || !audioCtx) return;
   const vol = getMusicVol(settings);
