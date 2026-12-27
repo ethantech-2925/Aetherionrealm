@@ -156,3 +156,26 @@ export function RotatePhoneIcon({ size = 44 }: IconProps) {
     </svg>
   );
 }
+
+export function FlyingSwordIcon({ size = 24 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20 4L9 15" />
+      <path d="M20 4l-6 1-9 9 4 4 9-9 2-5z" />
+      <path d="M6 14l4 4" />
+      <path d="M4 20l3-3" />
+      <path d="M3 9l4-4" />
+    </svg>
+  );
+}
+
+export function SwordWaveIcon({ size = 22 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2 16c2.5-3 5-3 7.5 0s5 3 7.5 0c1.5-1.8 3-2.5 5-2" />
+      <path d="M3 11c2.5-3 5-3 7.5 0s5 3 7.5 0c1.2-1.4 2.4-2.1 4-2" />
+      <path d="M4 20h16" />
+    </svg>
+  );
+}
+

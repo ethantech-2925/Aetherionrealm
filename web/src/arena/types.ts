@@ -1,11 +1,14 @@
-// Core types & data-driven balance config for Sinh Tử Đài 2D Pixel PvP Arena.
-// PerspectiveMode is decoupled from combat so 'top-down' can be added without rewriting skills.
+// Core types & balance config for Sinh Tử Đài 2D Pixel PvP Arena.
+// Supports dynamic 3-slot GuLoadout (including Rank 7 Phi Kiếm Cổ & Kiếm Lãng Cổ).
+import type { GuLoadout } from './guCatalog';
 
 export type PerspectiveMode = 'side-scroller' | 'top-down';
 
 export type BotMode = 'dummy' | 'ai' | 'skibidi';
 
 export type FighterId = 'player' | 'bot';
+
+export type ProjectileKind = 'moonblade' | 'flying_sword' | 'sword_wave';
 
 export interface InputState {
   left: boolean;
@@ -14,16 +17,16 @@ export interface InputState {
   down: boolean;
   jump: boolean;
   dash: boolean;
-  moonblade: boolean; // [J] Nguyệt Quang Cổ
-  boar: boolean; // [U] Bạch Thỉ Cổ
-  jade: boolean; // [I] Ngọc Bì Cổ
+  slot1: boolean; // [J] Primary Gu slot
+  slot2: boolean; // [U] Secondary Gu slot
+  slot3: boolean; // [I] Third Gu slot
 }
 
 export interface Cooldowns {
   dash: number;
-  moonblade: number;
-  boar: number;
-  jade: number;
+  slot1: number;
+  slot2: number;
+  slot3: number;
 }
 
 export interface Afterimage {
@@ -38,6 +41,7 @@ export interface Afterimage {
 export interface Fighter {
   id: FighterId;
   name: string;
+  loadout: GuLoadout;
   x: number;
   y: number;
   vx: number;
@@ -65,6 +69,7 @@ export interface Fighter {
 
 export interface Projectile {
   id: number;
+  kind: ProjectileKind;
   owner: FighterId;
   x: number;
   y: number;
@@ -73,6 +78,9 @@ export interface Projectile {
   w: number;
   h: number;
   damage: number;
+  armorPierce: number;
+  kbX: number;
+  kbY: number;
   life: number;
   color: string;
 }
@@ -145,43 +153,17 @@ export interface ArenaState {
   nextProjId: number;
 }
 
-// PLACEHOLDER balance numbers for prototype testing
-export const SKILL_CONFIG = {
-  moonblade: {
-    label: 'Nguyệt Quang',
-    keyHint: 'J',
-    qiCost: 14,
-    cooldown: 0.65,
-    damage: 14,
-    speed: 280,
-  },
-  boar: {
-    label: 'Bạch Thỉ',
-    keyHint: 'U',
-    qiCost: 22,
-    cooldown: 1.4,
-    damage: 26,
-    knockbackX: 210,
-    knockbackY: -120,
-    range: 34,
-  },
-  jade: {
-    label: 'Ngọc Bì',
-    keyHint: 'I',
-    qiCost: 26,
-    cooldown: 4.5,
-    duration: 2.0,
-    reduction: 0.5,
-  },
-  dash: {
-    label: 'Lướt',
-    keyHint: 'Shift',
-    qiCost: 10,
-    cooldown: 1.0,
-    duration: 0.16,
-    speed: 330,
-  },
+export const DASH_CONFIG = {
+  label: 'Lướt',
+  keyHint: 'Shift',
+  qiCost: 10,
+  cooldown: 1.0,
+  duration: 0.16,
+  speed: 330,
 } as const;
+
+export const JADE_SHIELD_DURATION = 2.0;
+export const JADE_SHIELD_REDUCTION = 0.5;
 
 export const ARENA_VIEW_WIDTH = 480;
 export const ARENA_WIDTH = 760;
@@ -196,8 +178,8 @@ export function createEmptyInput(): InputState {
     down: false,
     jump: false,
     dash: false,
-    moonblade: false,
-    boar: false,
-    jade: false,
+    slot1: false,
+    slot2: false,
+    slot3: false,
   };
 }

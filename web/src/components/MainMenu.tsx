@@ -3,10 +3,12 @@
 // (rAF-throttled), mounting panels, and CSS-only qi motes. No backend invented.
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import Button from './Button';
+import GuLoadoutPanel from './GuLoadoutPanel';
 import LoadGamePanel from './LoadGamePanel';
 import NewGamePanel from './NewGamePanel';
 import SettingsPanel from './SettingsPanel';
 import ArenaScreen from '../arena/ArenaScreen';
+import { loadGuLoadout, saveGuLoadout, type GuLoadout } from '../arena/guCatalog';
 import { LockIcon, VolumeIcon, VolumeMuteIcon } from './icons';
 import PixelBackground from '../scene/PixelBackground';
 import { loadSettings, saveSettings, type SettingsState } from '../settings/store';
@@ -31,7 +33,7 @@ const POEMS = [
   'Tiên tôn hối, nhi ngã bất hối',
 ] as const;
 
-type Screen = 'menu' | 'arena' | 'settings' | 'new-game' | 'load-game';
+type Screen = 'menu' | 'arena' | 'loadout' | 'settings' | 'new-game' | 'load-game';
 
 interface MenuEntry {
   id: 'continue' | 'new-game' | 'load-game' | 'character' | 'cultivation' | 'settings' | 'exit';
@@ -43,7 +45,7 @@ const ENTRIES: MenuEntry[] = [
   { id: 'continue', label: 'Vào Đấu Trường' },
   { id: 'new-game', label: 'Tạo Cổ Sư' },
   { id: 'load-game', label: 'Hồ Sơ Cổ Sư' },
-  { id: 'cultivation', label: 'Cổ Trùng', reason: 'Chưa mở khóa Cổ Trùng' },
+  { id: 'cultivation', label: 'Cổ Trùng' },
   { id: 'settings', label: 'Cài đặt' },
   { id: 'exit', label: 'Thoát' },
 ];
@@ -51,6 +53,7 @@ const ENTRIES: MenuEntry[] = [
 export default function MainMenu() {
   const [screen, setScreen] = useState<Screen>('menu');
   const [settings, setSettings] = useState<SettingsState>(() => loadSettings(localStorage));
+  const [loadout, setLoadout] = useState<GuLoadout>(() => loadGuLoadout(localStorage));
   const [fullscreenActive, setFullscreenActive] = useState(false);
   const [fullscreenError, setFullscreenError] = useState<string | null>(null);
   const [exitBlocked, setExitBlocked] = useState(false);
@@ -180,13 +183,15 @@ export default function MainMenu() {
     const target: Screen | null =
       id === 'continue'
         ? 'arena'
-        : id === 'settings'
-          ? 'settings'
-          : id === 'new-game'
-            ? 'new-game'
-            : id === 'load-game'
-              ? 'load-game'
-              : null;
+        : id === 'cultivation'
+          ? 'loadout'
+          : id === 'settings'
+            ? 'settings'
+            : id === 'new-game'
+              ? 'new-game'
+              : id === 'load-game'
+                ? 'load-game'
+                : null;
     if (!target) return;
 
     if (settings.reducedMotion) {
@@ -228,6 +233,11 @@ export default function MainMenu() {
     });
   }
 
+  function updateLoadout(next: GuLoadout) {
+    setLoadout(next);
+    saveGuLoadout(localStorage, next);
+  }
+
   function handleToggleFullscreen() {
     setFullscreenError(null);
     if (document.fullscreenElement) {
@@ -244,7 +254,7 @@ export default function MainMenu() {
   }
 
   if (screen === 'arena') {
-    return <ArenaScreen settings={settings} onBack={handleBack} />;
+    return <ArenaScreen settings={settings} loadout={loadout} onBack={handleBack} />;
   }
 
   return (
@@ -271,6 +281,14 @@ export default function MainMenu() {
       </Button>
 
       <div className="menu-column">
+        {screen === 'loadout' && (
+          <GuLoadoutPanel
+            loadout={loadout}
+            onChange={updateLoadout}
+            onEnterArena={() => setScreen('arena')}
+            onBack={handleBack}
+          />
+        )}
         {screen === 'settings' && (
           <SettingsPanel
             settings={settings}
