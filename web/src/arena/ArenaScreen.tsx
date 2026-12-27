@@ -1,9 +1,17 @@
 // Playable Sinh Tử Đài 2D Pixel PvP Prototype Screen.
-// Features keyboard + mobile touch controls, 4 Gu worm skills, Debug overlay,
+// Features Desktop keyboard + Mobile Landscape Full-Screen Virtual Joystick
+// & MOBA-style Radial Arc Skill Cluster, 4 Gu worm skills, Debug overlay,
 // and 3 Bot AI modes (Bù nhìn / Bot AI / Skibidi 0ms Input-Read).
 import { useEffect, useRef, useState } from 'react';
 import Button from '../components/Button';
-import { ChevronLeftIcon } from '../components/icons';
+import {
+  BoarFistIcon,
+  ChevronLeftIcon,
+  DashIcon,
+  JadeShieldIcon,
+  JumpIcon,
+  MoonBladeIcon,
+} from '../components/icons';
 import { playDashSfx, playHitSfx, playShieldSfx, playSlashSfx } from '../audio/sfx';
 import type { SettingsState } from '../settings/store';
 import { createArenaState, refillFighters, stepArena } from './engine';
@@ -41,6 +49,9 @@ const BOT_MODE_LABEL: Record<BotMode, string> = {
 
 const BOT_MODE_ORDER: BotMode[] = ['dummy', 'ai', 'skibidi'];
 
+const JOY_MAX_RADIUS = 38;
+const JOY_DEADZONE = 12;
+
 export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stateRef = useRef(createArenaState());
@@ -49,8 +60,18 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
 
   const [botMode, setBotMode] = useState<BotMode>('ai');
   const [showDebug, setShowDebug] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const botModeRef = useRef<BotMode>(botMode);
   const debugRef = useRef<boolean>(showDebug);
+
+  // Virtual Joystick visual knob offset & pointer tracking
+  const joyPointerId = useRef<number | null>(null);
+  const joyOrigin = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [joyKnob, setJoyKnob] = useState<{ x: number; y: number; active: boolean }>({
+    x: 0,
+    y: 0,
+    active: false,
+  });
 
   const [hud, setHud] = useState<HudSnapshot>({
     pHp: 100,
@@ -217,6 +238,47 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
     refillFighters(stateRef.current);
   }
 
+  // Multi-touch Virtual Joystick handlers (Left Thumb)
+  function updateJoyFromPointer(clientX: number, clientY: number) {
+    const dx = clientX - joyOrigin.current.x;
+    const dy = clientY - joyOrigin.current.y;
+    const dist = Math.hypot(dx, dy);
+    const clamped = Math.min(dist, JOY_MAX_RADIUS);
+    const angle = Math.atan2(dy, dx);
+    const kx = dist > 0 ? Math.cos(angle) * clamped : 0;
+    const ky = dist > 0 ? Math.sin(angle) * clamped : 0;
+
+    setJoyKnob({ x: kx, y: ky, active: true });
+    inputRef.current.left = kx < -JOY_DEADZONE;
+    inputRef.current.right = kx > JOY_DEADZONE;
+    inputRef.current.down = ky > 22;
+  }
+
+  function onJoyDown(e: React.PointerEvent<HTMLDivElement>) {
+    e.preventDefault();
+    if (joyPointerId.current !== null) return;
+    joyPointerId.current = e.pointerId;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const rect = e.currentTarget.getBoundingClientRect();
+    joyOrigin.current = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    updateJoyFromPointer(e.clientX, e.clientY);
+  }
+
+  function onJoyMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (joyPointerId.current !== e.pointerId) return;
+    e.preventDefault();
+    updateJoyFromPointer(e.clientX, e.clientY);
+  }
+
+  function onJoyEnd(e: React.PointerEvent<HTMLDivElement>) {
+    if (joyPointerId.current !== e.pointerId) return;
+    joyPointerId.current = null;
+    setJoyKnob({ x: 0, y: 0, active: false });
+    inputRef.current.left = false;
+    inputRef.current.right = false;
+    inputRef.current.down = false;
+  }
+
   function bindTouch(key: keyof InputState) {
     return {
       onPointerDown: (e: React.PointerEvent) => {
@@ -249,6 +311,29 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
     { key: 'dash', ...SKILL_CONFIG.dash, cdMax: SKILL_CONFIG.dash.cooldown },
   ];
 
+  const renderRadialBtn = (
+    key: keyof Cooldowns,
+    cls: string,
+    label: string,
+    icon: React.ReactNode
+  ) => {
+    const cd = hud.pCd[key];
+    const cost = SKILL_CONFIG[key].qiCost;
+    const noQi = hud.pQi < cost;
+    return (
+      <button
+        type="button"
+        className={`radial-btn ${cls}${noQi ? ' radial-btn--noqi' : ''}${cd > 0 ? ' radial-btn--cd' : ''}`}
+        aria-label={label}
+        {...bindTouch(key)}
+      >
+        <span className="radial-btn__icon">{icon}</span>
+        <span className="radial-btn__label">{label}</span>
+        {cd > 0 && <span className="radial-btn__cd">{cd.toFixed(1)}</span>}
+      </button>
+    );
+  };
+
   return (
     <section className="arena-shell" aria-label="Đấu Trường Sinh Tử Đài">
       {/* Top Toolbar & Bars */}
@@ -267,8 +352,18 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
             </div>
           </div>
 
-          <div className="arena-vs" aria-hidden="true">
-            SINH TỬ ĐÀI
+          <div className="arena-center-ctl">
+            <span className="arena-vs" aria-hidden="true">
+              SINH TỬ ĐÀI
+            </span>
+            <button
+              type="button"
+              className="arena-tools-toggle"
+              onClick={() => setToolsOpen((v) => !v)}
+              aria-expanded={toolsOpen}
+            >
+              {toolsOpen ? 'Ẩn' : 'Tùy chọn'}
+            </button>
           </div>
 
           <div className="fighter-hud fighter-hud--right">
@@ -285,7 +380,7 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
           </div>
         </div>
 
-        <div className="arena-tools">
+        <div className={`arena-tools${toolsOpen ? ' arena-tools--open' : ''}`}>
           <Button variant="ghost" className="arena-tool-btn" onClick={onBack}>
             <ChevronLeftIcon size={15} />
             Menu
@@ -346,7 +441,7 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
         )}
       </div>
 
-      {/* Bottom 4-Skill Hotbar (Desktop) + Touch Controls (Mobile) */}
+      {/* Desktop Bottom 4-Skill Hotbar */}
       <footer className="arena-bottom">
         <div className="skill-bar" aria-label="Cổ Trùng">
           {skills.map((sk) => {
@@ -374,43 +469,47 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
         <p className="arena-keys-hint">
           Di chuyển: A / D · Nhảy: W / Space (nhảy 2 lần, S+Space tụt bục) · Dash: Shift / K · Cổ Trùng: J / U / I · Thoát: Esc
         </p>
-
-        {/* Mobile Touch Controls (auto-shown on touch/narrow viewports, with live cooldowns) */}
-        <div className="touch-controls" aria-label="Điều khiển cảm ứng">
-          <div className="touch-row touch-row--move">
-            <div className="touch-pad">
-              <button type="button" className="touch-btn touch-btn--dir" {...bindTouch('left')}>
-                ◀
-              </button>
-              <button type="button" className="touch-btn touch-btn--dir" {...bindTouch('right')}>
-                ▶
-              </button>
-            </div>
-            <button type="button" className="touch-btn touch-btn--jump" {...bindTouch('jump')}>
-              Nhảy
-            </button>
-          </div>
-          <div className="touch-row touch-row--skills">
-            {skills.map((sk) => {
-              const cd = hud.pCd[sk.key];
-              const noQi = hud.pQi < sk.qiCost;
-              return (
-                <button
-                  key={sk.key}
-                  type="button"
-                  className={`touch-btn touch-btn--skill${noQi ? ' touch-btn--noqi' : ''}`}
-                  {...bindTouch(sk.key)}
-                >
-                  <span className="touch-btn__label">{sk.label}</span>
-                  <span className="touch-btn__meta">
-                    {cd > 0 ? `${cd.toFixed(1)}s` : `${sk.qiCost} CN`}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
       </footer>
+
+      {/* Mobile Full-Screen Floating Touch Controls (Joystick + Radial Arc Skills) */}
+      <div className="mobile-hud-controls" aria-label="Điều khiển cảm ứng">
+        {/* Left Thumb: Virtual Joystick */}
+        <div
+          className={`vjoy${joyKnob.active ? ' vjoy--active' : ''}`}
+          onPointerDown={onJoyDown}
+          onPointerMove={onJoyMove}
+          onPointerUp={onJoyEnd}
+          onPointerCancel={onJoyEnd}
+          aria-label="Cần gạt di chuyển"
+        >
+          <span className="vjoy__arrow vjoy__arrow--l" aria-hidden="true">◀</span>
+          <span className="vjoy__arrow vjoy__arrow--r" aria-hidden="true">▶</span>
+          <span className="vjoy__arrow vjoy__arrow--d" aria-hidden="true">▼</span>
+          <div
+            className="vjoy__knob"
+            style={{ transform: `translate3d(${joyKnob.x}px, ${joyKnob.y}px, 0)` }}
+          />
+        </div>
+
+        {/* Right Thumb: MOBA / Action-RPG Radial Arc Skill Cluster */}
+        <div className="radial-pad" aria-label="Cụm chiêu Cổ Trùng">
+          {renderRadialBtn('moonblade', 'radial-btn--primary', 'Nguyệt', <MoonBladeIcon size={28} />)}
+          {renderRadialBtn('dash', 'radial-btn--arc1', 'Lướt', <DashIcon size={22} />)}
+          {renderRadialBtn('boar', 'radial-btn--arc2', 'Bạch Thỉ', <BoarFistIcon size={22} />)}
+          {renderRadialBtn('jade', 'radial-btn--arc3', 'Ngọc Bì', <JadeShieldIcon size={22} />)}
+          <button
+            type="button"
+            className="radial-btn radial-btn--arc4"
+            aria-label="Nhảy"
+            {...bindTouch('jump')}
+          >
+            <span className="radial-btn__icon">
+              <JumpIcon size={22} />
+            </span>
+            <span className="radial-btn__label">Nhảy</span>
+          </button>
+        </div>
+      </div>
     </section>
   );
 }
