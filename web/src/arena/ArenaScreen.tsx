@@ -256,7 +256,7 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
         <div className="arena-bars">
           <div className="fighter-hud">
             <div className="fighter-hud__name">
-              <span>Cổ Sư (Bạn)</span>
+              <span>Cổ Sư</span>
               <span>{hud.pHp} HP</span>
             </div>
             <div className="bar-track">
@@ -274,7 +274,7 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
           <div className="fighter-hud fighter-hud--right">
             <div className="fighter-hud__name">
               <span>{hud.bHp} HP</span>
-              <span>{botMode === 'skibidi' ? 'SKIBIDI (0ms)' : 'Địch Thủ'}</span>
+              <span>{botMode === 'skibidi' ? 'SKIBIDI 0ms' : 'Địch Thủ'}</span>
             </div>
             <div className="bar-track">
               <div className="bar-fill bar-fill--bot-hp" style={{ width: `${hud.bHp}%` }} />
@@ -346,23 +346,24 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
         )}
       </div>
 
-      {/* Bottom 4-Skill Hotbar + Controls Hint */}
+      {/* Bottom 4-Skill Hotbar (Desktop) + Touch Controls (Mobile) */}
       <footer className="arena-bottom">
         <div className="skill-bar" aria-label="Cổ Trùng">
           {skills.map((sk) => {
             const cd = hud.pCd[sk.key];
             const noQi = hud.pQi < sk.qiCost;
-            const pct = cd > 0 ? Math.min(100, (cd / sk.cdMax) * 100) : 0;
             return (
               <div
                 key={sk.key}
                 className={`skill-slot${noQi ? ' skill-slot--noqi' : ''}${cd > 0 ? ' skill-slot--cd' : ''}`}
               >
-                <span className="skill-slot__key">{sk.keyHint}</span>
+                <div className="skill-slot__top">
+                  <span className="skill-slot__key">{sk.keyHint}</span>
+                  <span className="skill-slot__qi">{sk.qiCost} CN</span>
+                </div>
                 <span className="skill-slot__name">{sk.label}</span>
-                <span className="skill-slot__qi">{sk.qiCost} CN</span>
                 {cd > 0 && (
-                  <div className="skill-slot__mask" style={{ height: `${pct}%` }}>
+                  <div className="skill-slot__mask">
                     <span>{cd.toFixed(1)}s</span>
                   </div>
                 )}
@@ -374,32 +375,39 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
           Di chuyển: A / D · Nhảy: W / Space (nhảy 2 lần, S+Space tụt bục) · Dash: Shift / K · Cổ Trùng: J / U / I · Thoát: Esc
         </p>
 
-        {/* Mobile Touch Controls (auto-shown on touch/narrow viewports) */}
+        {/* Mobile Touch Controls (auto-shown on touch/narrow viewports, with live cooldowns) */}
         <div className="touch-controls" aria-label="Điều khiển cảm ứng">
-          <div className="touch-pad">
-            <button type="button" className="touch-btn" {...bindTouch('left')}>
-              ◀
-            </button>
-            <button type="button" className="touch-btn" {...bindTouch('right')}>
-              ▶
-            </button>
+          <div className="touch-row touch-row--move">
+            <div className="touch-pad">
+              <button type="button" className="touch-btn touch-btn--dir" {...bindTouch('left')}>
+                ◀
+              </button>
+              <button type="button" className="touch-btn touch-btn--dir" {...bindTouch('right')}>
+                ▶
+              </button>
+            </div>
             <button type="button" className="touch-btn touch-btn--jump" {...bindTouch('jump')}>
               Nhảy
             </button>
           </div>
-          <div className="touch-pad">
-            <button type="button" className="touch-btn" {...bindTouch('moonblade')}>
-              Nguyệt
-            </button>
-            <button type="button" className="touch-btn" {...bindTouch('boar')}>
-              Bạch Thỉ
-            </button>
-            <button type="button" className="touch-btn" {...bindTouch('jade')}>
-              Giáp
-            </button>
-            <button type="button" className="touch-btn touch-btn--dash" {...bindTouch('dash')}>
-              Lướt
-            </button>
+          <div className="touch-row touch-row--skills">
+            {skills.map((sk) => {
+              const cd = hud.pCd[sk.key];
+              const noQi = hud.pQi < sk.qiCost;
+              return (
+                <button
+                  key={sk.key}
+                  type="button"
+                  className={`touch-btn touch-btn--skill${noQi ? ' touch-btn--noqi' : ''}`}
+                  {...bindTouch(sk.key)}
+                >
+                  <span className="touch-btn__label">{sk.label}</span>
+                  <span className="touch-btn__meta">
+                    {cd > 0 ? `${cd.toFixed(1)}s` : `${sk.qiCost} CN`}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </footer>

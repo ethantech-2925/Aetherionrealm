@@ -1,4 +1,7 @@
-// Multi-layer 2D Pixel Art Renderer for Sinh Tử Đài (480x270 crisp pixel buffer).
+// Upgraded Multi-layer 2D Pixel Art Renderer for Sinh Tử Đài (480x270 crisp pixel buffer).
+// Features: Bayer dithered sky, moonlight god rays, distant xianxia pagoda & pine ridges,
+// carved stone pillars + lanterns, flickering fire braziers, glowing floor formation runes,
+// drifting embers, flowing pixel fighter headbands, and crisp combat/debug overlays.
 import type { ArenaState, BotMode, Fighter } from './types';
 
 const BAYER_4X4 = [
@@ -18,7 +21,7 @@ function getArenaSkyBuffer(w: number, h: number): HTMLCanvasElement {
   const ctx = buf.getContext('2d');
   if (!ctx) return buf;
 
-  const bands = ['#070b14', '#0c1524', '#122134', '#183042', '#203e4b'];
+  const bands = ['#060a12', '#0b1424', '#112136', '#172f42', '#1f3e4b'];
   const skyH = Math.ceil(h * 0.86);
   for (let y = 0; y < skyH; y++) {
     const t = (y / skyH) * (bands.length - 1);
@@ -36,39 +39,66 @@ function getArenaSkyBuffer(w: number, h: number): HTMLCanvasElement {
   return buf;
 }
 
+function drawPixelCircle(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, color: string) {
+  ctx.fillStyle = color;
+  const r2 = r * r;
+  for (let dy = -r; dy <= r; dy++) {
+    for (let dx = -r; dx <= r; dx++) {
+      if (dx * dx + dy * dy <= r2) ctx.fillRect(cx + dx, cy + dy, 1, 1);
+    }
+  }
+}
+
+function drawPixelPagoda(ctx: CanvasRenderingContext2D, x: number, baseY: number) {
+  const px = Math.round(x);
+  ctx.fillStyle = '#0e1b29';
+  // 3-tier xianxia silhouette pagoda on distant mountain peak
+  ctx.fillRect(px - 7, baseY - 12, 14, 12);
+  ctx.fillRect(px - 10, baseY - 14, 20, 2);
+  ctx.fillRect(px - 5, baseY - 22, 10, 8);
+  ctx.fillRect(px - 8, baseY - 24, 16, 2);
+  ctx.fillRect(px - 3, baseY - 30, 6, 6);
+  ctx.fillRect(px - 6, baseY - 32, 12, 2);
+  ctx.fillRect(px - 1, baseY - 37, 2, 5);
+  // Faint warm lantern window dots
+  ctx.fillStyle = 'rgba(232, 213, 163, 0.55)';
+  ctx.fillRect(px - 1, baseY - 19, 2, 2);
+  ctx.fillRect(px - 1, baseY - 9, 2, 2);
+}
+
 function drawStonePillar(ctx: CanvasRenderingContext2D, x: number, groundY: number, h: number, time: number) {
   const px = Math.round(x);
   const topY = groundY - h;
-  // Pillar shaft
-  ctx.fillStyle = '#15202d';
+  // Pillar shaft + carved bevel
+  ctx.fillStyle = '#14202d';
   ctx.fillRect(px, topY, 16, h);
-  // Highlight edge
-  ctx.fillStyle = '#243647';
+  ctx.fillStyle = '#263a4d';
   ctx.fillRect(px, topY, 2, h);
-  ctx.fillStyle = '#0d141d';
+  ctx.fillStyle = '#0c131c';
   ctx.fillRect(px + 13, topY, 3, h);
-  // Top cap
-  ctx.fillStyle = '#1e2e3e';
+  // Base plinth & top capital
+  ctx.fillStyle = '#1d2d3d';
   ctx.fillRect(px - 3, topY - 4, 22, 5);
-  ctx.fillStyle = 'rgba(201, 169, 98, 0.35)';
+  ctx.fillRect(px - 2, groundY - 6, 20, 6);
+  ctx.fillStyle = 'rgba(201, 169, 98, 0.42)';
   ctx.fillRect(px - 3, topY - 4, 22, 1);
-  // Engraved jade rune ticks
-  ctx.fillStyle = 'rgba(110, 156, 129, 0.35)';
-  ctx.fillRect(px + 6, topY + 12, 4, 2);
-  ctx.fillRect(px + 7, topY + 16, 2, 8);
-  ctx.fillRect(px + 5, topY + 26, 6, 2);
+  // Glowing jade formation runes
+  const runeAlpha = 0.25 + 0.2 * Math.sin(time * 2.2 + x);
+  ctx.fillStyle = `rgba(110, 156, 129, ${runeAlpha.toFixed(2)})`;
+  ctx.fillRect(px + 6, topY + 14, 4, 2);
+  ctx.fillRect(px + 7, topY + 18, 2, 10);
+  ctx.fillRect(px + 5, topY + 30, 6, 2);
+  ctx.fillRect(px + 7, topY + 34, 2, 6);
 
-  // Swaying cinnabar lantern hanging from side bracket
-  const sway = Math.round(Math.sin(time * 1.9 + x * 0.1) * 1.5);
+  // Swaying cinnabar lantern
+  const sway = Math.round(Math.sin(time * 1.5 + x * 0.1) * 1.2);
   const lx = px + 18 + sway;
   const ly = topY + 10;
   ctx.fillStyle = '#39424e';
   ctx.fillRect(px + 15, topY + 4, 6, 1);
   ctx.fillRect(px + 19, topY + 5, 1, 5);
-  // Lantern glow halo
-  ctx.fillStyle = 'rgba(216, 186, 106, 0.14)';
-  ctx.fillRect(lx - 4, ly - 3, 12, 14);
-  // Lantern body
+  ctx.fillStyle = 'rgba(216, 186, 106, 0.16)';
+  ctx.fillRect(lx - 5, ly - 4, 14, 16);
   ctx.fillStyle = '#9c3f33';
   ctx.fillRect(lx - 1, ly, 6, 8);
   ctx.fillStyle = '#e8d5a3';
@@ -78,44 +108,83 @@ function drawStonePillar(ctx: CanvasRenderingContext2D, x: number, groundY: numb
   ctx.fillRect(lx - 1, ly + 8, 6, 1);
 }
 
+function drawFireBrazier(ctx: CanvasRenderingContext2D, x: number, groundY: number, time: number) {
+  const bx = Math.round(x);
+  // Stone bowl & tripod legs
+  ctx.fillStyle = '#1b2633';
+  ctx.fillRect(bx - 5, groundY - 10, 10, 5);
+  ctx.fillRect(bx - 6, groundY - 12, 12, 2);
+  ctx.fillStyle = '#0e151f';
+  ctx.fillRect(bx - 4, groundY - 5, 2, 5);
+  ctx.fillRect(bx + 2, groundY - 5, 2, 5);
+  ctx.fillStyle = '#c9a962';
+  ctx.fillRect(bx - 5, groundY - 11, 10, 1);
+
+  // Flickering pixel flame + warm ambient firelight
+  const flick = Math.sin(time * 10 + bx) * 1.5;
+  ctx.fillStyle = 'rgba(216, 155, 72, 0.12)';
+  ctx.fillRect(bx - 12, groundY - 26, 24, 18);
+  ctx.fillStyle = '#c05345';
+  ctx.fillRect(bx - 4, groundY - 16, 8, 4);
+  ctx.fillStyle = '#d89b48';
+  ctx.fillRect(bx - 3, groundY - 19 - Math.round(flick * 0.5), 6, 5);
+  ctx.fillStyle = '#f2ecdd';
+  ctx.fillRect(bx - 1 + Math.round(flick * 0.4), groundY - 21 - Math.round(flick * 0.6), 2, 4);
+}
+
 function drawFighter(ctx: CanvasRenderingContext2D, f: Fighter, time: number, showDebug: boolean) {
   const rx = Math.round(f.x);
   const ry = Math.round(f.y);
 
   // Ground shadow
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
   ctx.fillRect(rx + 2, ry + f.h - 1, f.w - 4, 3);
 
-  // Colored rectangle placeholder body (crisp pixel outline + inner shade)
+  // Flowing pixel headband/scarf trailing opposite facing/velocity
+  const trailDir = -f.facing;
+  const wave = Math.round(Math.sin(time * 8 + (f.id === 'player' ? 0 : 2)) * 1.4);
+  ctx.fillStyle = f.visorColor;
+  ctx.fillRect(rx + (trailDir > 0 ? f.w : -4), ry + 5 + wave, 4, 2);
+  ctx.fillRect(rx + (trailDir > 0 ? f.w + 3 : -7), ry + 6 - wave, 3, 2);
+
+  // Colored rectangle fighter body (crisp pixel outline + shading)
   const flash = f.hitFlashTimer > 0;
-  ctx.fillStyle = '#090d14';
+  ctx.fillStyle = '#080c13';
   ctx.fillRect(rx - 1, ry - 1, f.w + 2, f.h + 2);
   ctx.fillStyle = flash ? '#f2ecdd' : f.color;
   ctx.fillRect(rx, ry, f.w, f.h);
 
-  // Subtle top highlight & bottom shade for 2D pixel depth
   if (!flash) {
-    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.fillStyle = 'rgba(255,255,255,0.24)';
     ctx.fillRect(rx, ry, f.w, 2);
-    ctx.fillStyle = 'rgba(0,0,0,0.25)';
-    ctx.fillRect(rx, ry + f.h - 4, f.w, 4);
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.fillRect(rx, ry + f.h - 5, f.w, 5);
+    // Belt sash
+    ctx.fillStyle = '#0f1620';
+    ctx.fillRect(rx, ry + 15, f.w, 2);
   }
 
-  // Headband / facing visor so direction is unmistakable
+  // Headband / facing visor
   ctx.fillStyle = f.visorColor;
   const visorX = f.facing > 0 ? rx + f.w - 6 : rx + 1;
   ctx.fillRect(visorX, ry + 5, 5, 3);
 
-  // Ngọc Bì Cổ (Jade Shield) aura
+  // Ngọc Bì Cổ (Jade Shield) luminous barrier
   if (f.shieldTimer > 0) {
-    const pulse = 0.55 + 0.35 * Math.sin(time * 12);
+    const pulse = 0.55 + 0.35 * Math.sin(time * 11);
     ctx.save();
     ctx.globalAlpha = pulse;
     ctx.strokeStyle = '#a5d2b8';
     ctx.lineWidth = 1;
-    ctx.strokeRect(rx - 3.5, ry - 3.5, f.w + 7, f.h + 7);
-    ctx.fillStyle = 'rgba(95, 167, 154, 0.22)';
-    ctx.fillRect(rx - 3, ry - 3, f.w + 6, f.h + 6);
+    ctx.strokeRect(rx - 4.5, ry - 4.5, f.w + 9, f.h + 9);
+    ctx.fillStyle = 'rgba(95, 167, 154, 0.24)';
+    ctx.fillRect(rx - 4, ry - 4, f.w + 8, f.h + 8);
+    // Corner jade rune dots
+    ctx.fillStyle = '#e8d5a3';
+    ctx.fillRect(rx - 5, ry - 5, 2, 2);
+    ctx.fillRect(rx + f.w + 3, ry - 5, 2, 2);
+    ctx.fillRect(rx - 5, ry + f.h + 3, 2, 2);
+    ctx.fillRect(rx + f.w + 3, ry + f.h + 3, 2, 2);
     ctx.restore();
   }
 
@@ -123,7 +192,7 @@ function drawFighter(ctx: CanvasRenderingContext2D, f: Fighter, time: number, sh
   const barW = 22;
   const barX = rx + Math.floor((f.w - barW) / 2);
   const barY = ry - 8;
-  ctx.fillStyle = '#0b1018';
+  ctx.fillStyle = '#090e16';
   ctx.fillRect(barX - 1, barY - 1, barW + 2, 4);
   ctx.fillStyle = f.id === 'player' ? '#5fa79a' : '#c05345';
   ctx.fillRect(barX, barY, Math.round((f.hp / f.maxHp) * barW), 2);
@@ -143,7 +212,6 @@ export function renderArena(
   const { width: w, height: h, groundY, time } = state;
   ctx.imageSmoothingEnabled = false;
 
-  // Camera subtle parallax based on player X + screen shake
   const camNorm = (state.player.x / w - 0.5) * 2;
   const shakeX = state.screenShake > 0 ? Math.round((Math.random() - 0.5) * state.screenShake * 2) : 0;
   const shakeY = state.screenShake > 0 ? Math.round((Math.random() - 0.5) * state.screenShake * 2) : 0;
@@ -151,35 +219,56 @@ export function renderArena(
   ctx.save();
   ctx.translate(shakeX, shakeY);
 
-  // Layer 1: Dithered Night Sky
+  // Layer 1: Bayer-Dithered Night Sky
   ctx.drawImage(getArenaSkyBuffer(w, h), 0, 0);
 
-  // Stars
-  for (let i = 0; i < 48; i++) {
-    const sx = Math.round(((i * 67 + 19) % (w - 10)) + 5 - camNorm * 1.5);
-    const sy = ((i * 29 + 7) % 130) + 4;
-    const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * (0.9 + (i % 4) * 0.35) + i));
+  // Stars (twinkling dots + cross stars)
+  for (let i = 0; i < 56; i++) {
+    const sx = Math.round(((i * 67 + 19) % (w - 10)) + 5 - camNorm * 1.2);
+    const sy = ((i * 29 + 7) % 135) + 4;
+    const tw = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(time * (0.8 + (i % 4) * 0.3) + i));
     ctx.globalAlpha = tw;
-    ctx.fillStyle = i % 5 === 0 ? '#e8d5a3' : '#f2ecdd';
-    ctx.fillRect(sx, sy, i % 9 === 0 ? 2 : 1, i % 9 === 0 ? 2 : 1);
+    ctx.fillStyle = i % 5 === 0 ? '#e8d5a3' : i % 7 === 0 ? '#a5d2b8' : '#f2ecdd';
+    const sz = i % 10 === 0 ? 2 : 1;
+    ctx.fillRect(sx, sy, sz, sz);
+    if (i % 14 === 0 && tw > 0.72) {
+      ctx.globalAlpha = tw * 0.45;
+      ctx.fillRect(sx - 1, sy, sz + 2, 1);
+      ctx.fillRect(sx, sy - 1, 1, sz + 2);
+    }
   }
   ctx.globalAlpha = 1;
 
-  // Detailed Moon
-  const moonX = Math.round(w * 0.5 - camNorm * 3);
-  const moonY = 52;
-  ctx.fillStyle = 'rgba(232, 213, 163, 0.08)';
-  ctx.fillRect(moonX - 24, moonY - 24, 48, 48);
-  ctx.fillStyle = 'rgba(242, 236, 221, 0.16)';
-  ctx.fillRect(moonX - 18, moonY - 18, 36, 36);
-  ctx.fillStyle = '#ede7d2';
-  ctx.fillRect(moonX - 13, moonY - 13, 26, 26);
-  ctx.fillStyle = 'rgba(154, 168, 164, 0.28)';
-  ctx.fillRect(moonX - 6, moonY - 4, 6, 5);
-  ctx.fillRect(moonX + 3, moonY + 2, 5, 4);
+  // Detailed Pixel Moon + Diagonal God Rays
+  const moonX = Math.round(w * 0.5 - camNorm * 2.5);
+  const moonY = 50;
+  ctx.save();
+  ctx.globalAlpha = 0.045;
+  ctx.fillStyle = '#e8d5a3';
+  for (let r = -1; r <= 1; r++) {
+    ctx.beginPath();
+    ctx.moveTo(moonX + r * 14 - 8, moonY + 14);
+    ctx.lineTo(moonX + r * 14 + 8, moonY + 14);
+    ctx.lineTo(moonX + r * 68 + 24, groundY);
+    ctx.lineTo(moonX + r * 68 - 24, groundY);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
 
-  // Layer 2: Far & Mid-Far Thanh Mao Sơn Mountain Ridges
-  const drawRidge = (baseY: number, amp: number, seed: number, par: number, col: string) => {
+  ctx.globalAlpha = 0.08;
+  drawPixelCircle(ctx, moonX, moonY, 26, '#a5d2b8');
+  ctx.globalAlpha = 0.16;
+  drawPixelCircle(ctx, moonX, moonY, 19, '#e8d5a3');
+  ctx.globalAlpha = 1;
+  drawPixelCircle(ctx, moonX, moonY, 14, '#ede7d2');
+  ctx.globalAlpha = 0.22;
+  drawPixelCircle(ctx, moonX - 4, moonY - 2, 4, '#9aa8a4');
+  drawPixelCircle(ctx, moonX + 4, moonY + 3, 3, '#9aa8a4');
+  ctx.globalAlpha = 1;
+
+  // Layer 2: Far & Mid-Far Thanh Mao Sơn Mountains + Distant Pagoda
+  const drawRidge = (baseY: number, amp: number, seed: number, par: number, col: string, rim?: string) => {
     ctx.fillStyle = col;
     for (let x = 0; x < w; x += 6) {
       const wx = x + camNorm * par;
@@ -187,36 +276,56 @@ export function renderArena(
         baseY - Math.abs(Math.sin(wx * 0.017 + seed) * amp + Math.sin(wx * 0.043 + seed) * (amp * 0.4))
       );
       ctx.fillRect(x, y, 6, groundY - y);
+      if (rim) {
+        ctx.fillStyle = rim;
+        ctx.fillRect(x, y, 6, 1);
+        ctx.fillStyle = col;
+      }
     }
   };
-  drawRidge(groundY - 42, 34, 1.2, 5, '#102030');
-  drawRidge(groundY - 22, 26, 3.8, 9, '#0b1622');
+  drawRidge(groundY - 46, 34, 1.2, 4, '#102030', 'rgba(165, 210, 184, 0.12)');
+  drawPixelPagoda(ctx, w * 0.78 - camNorm * 5, groundY - 56);
+  drawRidge(groundY - 24, 24, 3.8, 7, '#0b1622', 'rgba(110, 156, 129, 0.10)');
 
-  // Layer 3: Ancient Sinh Tử Đài Stone Pillars & Swaying Lanterns
-  drawStonePillar(ctx, 28 - camNorm * 12, groundY, 128, time);
-  drawStonePillar(ctx, w - 44 - camNorm * 12, groundY, 128, time);
-  drawStonePillar(ctx, w * 0.5 - 8 - camNorm * 8, groundY, 94, time);
+  // Layer 3: Ancient Sinh Tử Đài Stone Pillars, Lanterns & Fire Braziers
+  drawStonePillar(ctx, 22 - camNorm * 9, groundY, 130, time);
+  drawStonePillar(ctx, w - 38 - camNorm * 9, groundY, 130, time);
+  drawStonePillar(ctx, w * 0.5 - 8 - camNorm * 5, groundY, 96, time);
+  drawFireBrazier(ctx, 64 - camNorm * 7, groundY, time);
+  drawFireBrazier(ctx, w - 64 - camNorm * 7, groundY, time);
 
-  // Low drifting jade mist
-  const mistOffset = (time * 8) % (w + 120);
-  ctx.fillStyle = 'rgba(110, 156, 129, 0.08)';
-  ctx.fillRect(Math.round(mistOffset - 120), groundY - 26, 130, 8);
-  ctx.fillRect(Math.round(((mistOffset + 220) % (w + 120)) - 120), groundY - 14, 150, 7);
+  // Low drifting jade mist & ambient embers
+  const mistOffset = (time * 6) % (w + 140);
+  ctx.fillStyle = 'rgba(110, 156, 129, 0.07)';
+  ctx.fillRect(Math.round(mistOffset - 140), groundY - 26, 140, 8);
+  ctx.fillRect(Math.round(((mistOffset + 230) % (w + 140)) - 140), groundY - 14, 160, 7);
 
-  // Layer 4: Main Stone Arena Floor + 2 Floating Stone Platforms
+  for (let e = 0; e < 14; e++) {
+    const ex = Math.round(((e * 47 + time * (6 + (e % 3) * 2)) % w));
+    const ey = Math.round(groundY - 8 - ((e * 29 + time * (8 + (e % 4) * 3)) % 95));
+    ctx.globalAlpha = 0.35 + 0.35 * Math.sin(time * 2.5 + e);
+    ctx.fillStyle = e % 2 === 0 ? '#a5d2b8' : '#e8d5a3';
+    ctx.fillRect(ex, ey, 1, 1);
+  }
+  ctx.globalAlpha = 1;
+
+  // Layer 4: Main Stone Arena Floor + Glowing Center Formation Rune + 2 Floating Platforms
   ctx.fillStyle = '#121a24';
   ctx.fillRect(0, groundY, w, h - groundY);
   ctx.fillStyle = '#253445';
   ctx.fillRect(0, groundY, w, 3);
-  ctx.fillStyle = 'rgba(201, 169, 98, 0.4)';
+  ctx.fillStyle = 'rgba(201, 169, 98, 0.48)';
   ctx.fillRect(0, groundY, w, 1);
-  // Carved floor stone tiles
+  // Subtle glowing jade formation strip in arena center
+  const runeGlow = 0.25 + 0.15 * Math.sin(time * 2.4);
+  ctx.fillStyle = `rgba(110, 156, 129, ${runeGlow.toFixed(2)})`;
+  ctx.fillRect(w / 2 - 48, groundY + 1, 96, 2);
+  // Carved floor tiles
   ctx.fillStyle = '#0c121a';
   for (let tx = 0; tx < w; tx += 32) {
     ctx.fillRect(tx, groundY + 3, 2, h - groundY);
   }
 
-  // Floating stone platforms
   for (const p of state.platforms) {
     ctx.fillStyle = '#090e15';
     ctx.fillRect(p.x - 1, p.y - 1, p.w + 2, p.h + 2);
@@ -224,8 +333,10 @@ export function renderArena(
     ctx.fillRect(p.x, p.y, p.w, p.h);
     ctx.fillStyle = '#c9a962';
     ctx.fillRect(p.x, p.y, p.w, 1);
-    // Glowing jade underside
-    ctx.fillStyle = 'rgba(95, 167, 154, 0.45)';
+    ctx.fillStyle = '#2c4154';
+    ctx.fillRect(p.x + 2, p.y + 1, p.w - 4, 2);
+    // Glowing jade suspension rune underside
+    ctx.fillStyle = `rgba(95, 167, 154, ${(0.35 + 0.2 * Math.sin(time * 3 + p.x)).toFixed(2)})`;
     ctx.fillRect(p.x + 8, p.y + p.h, p.w - 16, 2);
   }
 
@@ -241,17 +352,17 @@ export function renderArena(
   drawFighter(ctx, state.bot, time, opts.showDebug);
   drawFighter(ctx, state.player, time, opts.showDebug);
 
-  // Melee Slashes (Bạch Thỉ Cổ)
+  // Melee Slashes (Bạch Thỉ Cổ — golden impact arc)
   for (const s of state.slashes) {
     const alpha = 1 - s.life / s.maxLife;
-    ctx.globalAlpha = alpha * 0.85;
-    ctx.fillStyle = '#e8d5a3';
+    ctx.globalAlpha = alpha * 0.9;
     const sx = Math.round(s.x);
     const sy = Math.round(s.y);
-    ctx.fillRect(sx, sy + 4, s.w, 4);
-    ctx.fillRect(sx + (s.facing > 0 ? 6 : 0), sy + 10, s.w - 6, 6);
+    ctx.fillStyle = '#d89b48';
+    ctx.fillRect(sx, sy + 2, s.w, 4);
+    ctx.fillRect(sx + (s.facing > 0 ? 4 : 0), sy + 9, s.w - 4, 7);
     ctx.fillStyle = '#f2ecdd';
-    ctx.fillRect(sx + (s.facing > 0 ? s.w - 8 : 0), sy + 2, 8, s.h - 4);
+    ctx.fillRect(sx + (s.facing > 0 ? s.w - 7 : 0), sy + 1, 7, s.h - 2);
     if (opts.showDebug) {
       ctx.strokeStyle = '#ffdd55';
       ctx.strokeRect(sx + 0.5, sy + 0.5, s.w - 1, s.h - 1);
@@ -259,13 +370,13 @@ export function renderArena(
   }
   ctx.globalAlpha = 1;
 
-  // Projectiles (Nguyệt Quang Cổ — crescent pixel moonblade)
+  // Projectiles (Nguyệt Quang Cổ — luminous crescent moonblade)
   for (const p of state.projectiles) {
     const px = Math.round(p.x);
     const py = Math.round(p.y);
     const dir = Math.sign(p.vx);
-    ctx.fillStyle = 'rgba(165, 210, 184, 0.25)';
-    ctx.fillRect(px - dir * 6, py + 2, 10, 6);
+    ctx.fillStyle = 'rgba(165, 210, 184, 0.24)';
+    ctx.fillRect(px - dir * 8, py + 1, 12, 8);
     ctx.fillStyle = p.color;
     ctx.fillRect(px + (dir > 0 ? 4 : 2), py, 6, 2);
     ctx.fillRect(px + (dir > 0 ? 7 : 0), py + 2, 5, 6);
@@ -300,25 +411,17 @@ export function renderArena(
 
   // Layer 6: Debug HUD Overlay inside Canvas
   if (opts.showDebug) {
-    ctx.fillStyle = 'rgba(8, 12, 18, 0.78)';
-    ctx.fillRect(6, 6, 178, 44);
-    ctx.strokeStyle = 'rgba(201, 169, 98, 0.5)';
-    ctx.strokeRect(6.5, 6.5, 177, 43);
+    ctx.fillStyle = 'rgba(8, 12, 18, 0.8)';
+    ctx.fillRect(6, 6, 184, 44);
+    ctx.strokeStyle = 'rgba(201, 169, 98, 0.55)';
+    ctx.strokeRect(6.5, 6.5, 183, 43);
     ctx.font = '7px monospace';
     ctx.textAlign = 'left';
     ctx.fillStyle = '#a5d2b8';
     const p = state.player;
-    ctx.fillText(
-      `FPS:${opts.fps} MODE:${state.perspective} BOT:${opts.botMode.toUpperCase()}`,
-      10,
-      16
-    );
+    ctx.fillText(`FPS:${opts.fps} MODE:${state.perspective} BOT:${opts.botMode.toUpperCase()}`, 10, 16);
     ctx.fillStyle = '#e8d5a3';
-    ctx.fillText(
-      `P1 x:${Math.round(p.x)} y:${Math.round(p.y)} vx:${Math.round(p.vx)} vy:${Math.round(p.vy)}`,
-      10,
-      27
-    );
+    ctx.fillText(`P1 x:${Math.round(p.x)} y:${Math.round(p.y)} vx:${Math.round(p.vx)} vy:${Math.round(p.vy)}`, 10, 27);
     ctx.fillStyle = '#f2ecdd';
     ctx.fillText(
       `ST: ${p.grounded ? 'GND' : 'AIR'} ${p.dashTimer > 0 ? 'DASH' : ''} ${p.shieldTimer > 0 ? 'SHLD' : ''}`,

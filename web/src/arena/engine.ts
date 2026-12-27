@@ -365,71 +365,153 @@ export function computeBotInput(
   const facePlayer: 1 | -1 = dx >= 0 ? 1 : -1;
 
   // =========================================================================
-  // SKIBIDI MODE (0ms INPUT-READ): Reads playerInput & projectiles on frame 0!
+  // SKIBIDI MODE (0ms TACTICAL INPUT-READ):
+  // Frame-0 threat prediction, anti-shield discipline, cooldown punish combos,
+  // platform high-ground control, and corner-escape cross-ups.
   // =========================================================================
   if (botMode === 'skibidi') {
-    // 1. 0ms reaction to player pressing Bạch Thỉ Cổ (melee) in range -> instant Jade Shield or back-dash
-    if (playerInput.boar && dist < 64) {
-      if (bot.cooldowns.jade <= 0 && bot.qi >= SKILL_CONFIG.jade.qiCost) {
+    const canDash = bot.cooldowns.dash <= 0 && bot.qi >= SKILL_CONFIG.dash.qiCost;
+    const canJade = bot.cooldowns.jade <= 0 && bot.qi >= SKILL_CONFIG.jade.qiCost;
+    const canBoar = bot.cooldowns.boar <= 0 && bot.qi >= SKILL_CONFIG.boar.qiCost;
+    const canMoon = bot.cooldowns.moonblade <= 0 && bot.qi >= SKILL_CONFIG.moonblade.qiCost;
+
+    // 1. Frame-0 counter to player's Bạch Thỉ Cổ melee strike
+    if (playerInput.boar && dist < 58 && Math.abs(dy) < 32) {
+      if (canJade && bot.shieldTimer <= 0) {
         out.jade = true;
-      } else if (bot.cooldowns.dash <= 0 && bot.qi >= SKILL_CONFIG.dash.qiCost) {
+      } else if (canDash) {
+        // Cross-up dash behind player if near corner, else back-dash
+        const cornered = bot.x < 56 || bot.x > state.width - 72;
         out.dash = true;
-        out.left = dx > 0;
-        out.right = dx < 0;
+        out.right = cornered ? facePlayer > 0 : facePlayer < 0;
+        out.left = cornered ? facePlayer < 0 : facePlayer > 0;
         return out;
+      } else if (bot.jumpsLeft > 0) {
+        out.jump = true;
       }
     }
 
-    // 2. 0ms reaction to player pressing Nguyệt Quang Cổ OR incoming projectile -> instant jump or i-frame dash through!
-    const incomingProj = projectiles.find(
-      (p) =>
-        p.owner === 'player' &&
-        Math.sign(p.vx) === Math.sign(bot.x - p.x) &&
-        Math.abs(p.x - bot.x) < 110 &&
-        Math.abs(p.y - (bot.y + bot.h / 2)) < 26
-    );
-    if ((playerInput.moonblade && dist < 190 && Math.abs(dy) < 28) || incomingProj) {
-      if (bot.cooldowns.dash <= 0 && bot.qi >= SKILL_CONFIG.dash.qiCost && dist < 130) {
-        // Dash THROUGH the projectile directly into melee punish!
+    // 2. Frame-0 trajectory prediction for incoming Nguyệt Quang Cổ projectiles
+    const incomingProj = projectiles.find((p) => {
+      if (p.owner !== 'player') return false;
+      const movingToward = Math.sign(p.vx) === Math.sign(bot.x + bot.w / 2 - p.x);
+      if (!movingToward) return false;
+      const distX = Math.abs(bot.x + bot.w / 2 - p.x);
+      const tti = distX / Math.max(1, Math.abs(p.vx));
+      const sameHeight = Math.abs(p.y + p.h / 2 - (bot.y + bot.h / 2)) < 24;
+      return tti < 0.42 && sameHeight;
+    });
+
+    if (
+      (playerInput.moonblade && dist < 175 && Math.abs(dy) < 28 && player.cooldowns.moonblade <= 0) ||
+      incomingProj
+    ) {
+      const projDist = incomingProj ? Math.abs(bot.x - incomingProj.x) : dist;
+      // Optimal counter: i-frame dash THROUGH projectile to punish if within strike distance
+      if (canDash && projDist < 95 && dist < 155 && player.shieldTimer <= 0.15) {
         out.dash = true;
         out.right = facePlayer > 0;
         out.left = facePlayer < 0;
         return out;
       }
+      // Otherwise jump cleanly over the moonblade
       if (bot.jumpsLeft > 0) {
         out.jump = true;
+        out.right = facePlayer > 0;
+        out.left = facePlayer < 0;
+        // Fire counter moonblade while airborne if aligned
+        if (canMoon && Math.abs(dy) < 34) {
+          bot.facing = facePlayer;
+          out.moonblade = true;
+        }
+        return out;
+      }
+      // Last resort if out of jumps & dash: frame-0 Jade Shield parry right before impact
+      if (canJade && bot.shieldTimer <= 0 && projDist < 42) {
+        out.jade = true;
       }
     }
 
-    // 3. Relentless pressure & spacing
-    if (dist > 34) {
-      out.right = dx > 0;
-      out.left = dx < 0;
+    // 3. Corner escape: never get trapped in arena edges
+    const trappedLeft = bot.x < 44 && dx > 0 && dist < 95;
+    const trappedRight = bot.x > state.width - 60 && dx < 0 && dist < 95;
+    if (trappedLeft || trappedRight) {
+      if (canDash) {
+        out.dash = true;
+        out.right = trappedLeft;
+        out.left = trappedRight;
+        return out;
+      }
+      if (bot.jumpsLeft > 0) {
+        out.jump = true;
+        out.right = trappedLeft;
+        out.left = trappedRight;
+      }
     }
-    if (dy < -36 && bot.grounded) {
+
+    // 4. Anti-Shield discipline: don't waste Bạch Thỉ Cổ into player's Ngọc Bì Cổ!
+    if (player.shieldTimer > 0.25) {
+      // Maintain safe kiting distance and regen Qi until shield drops
+      if (dist < 105) {
+        out.left = dx > 0;
+        out.right = dx < 0;
+        if (bot.grounded && dist < 65 && bot.jumpsLeft > 0) out.jump = true;
+      }
+      // Light poke only if Qi is nearly full
+      if (bot.qi > 82 && canMoon && Math.abs(dy) < 24) {
+        bot.facing = facePlayer;
+        out.moonblade = true;
+      }
+      return out;
+    }
+
+    // 5. Platform & High-Ground ambush control
+    const botOnPlatform = bot.grounded && bot.y + bot.h < state.groundY - 10;
+    const playerBelow = dy > 36;
+    const playerAbove = dy < -34;
+
+    if (botOnPlatform && playerBelow && dist < 72 && canBoar) {
+      // Drop-through ambush from floating platform!
+      out.down = true;
+      out.jump = true;
+      return out;
+    }
+    if (playerAbove && bot.grounded && dist < 130) {
       out.jump = true;
     }
 
-    // 4. Instant punish when in melee range or medium range
-    if (dist <= 42 && Math.abs(dy) < 28 && bot.cooldowns.boar <= 0 && bot.qi >= SKILL_CONFIG.boar.qiCost) {
+    // 6. Cooldown Punish & Rushdown Combos
+    const playerVulnerable = player.cooldowns.dash > 0.25 || player.cooldowns.jade > 0.5 || player.qi < 14;
+
+    // Close-range lethal strike (Bạch Thỉ Cổ)
+    if (dist <= 40 && Math.abs(dy) < 26 && canBoar) {
       bot.facing = facePlayer;
       out.boar = true;
-    } else if (
-      dist > 45 &&
-      dist < 260 &&
-      Math.abs(dy) < 26 &&
-      bot.cooldowns.moonblade <= 0 &&
-      bot.qi >= SKILL_CONFIG.moonblade.qiCost
-    ) {
+      return out;
+    }
+
+    // Dash-in punish when player is vulnerable and Bạch Thỉ is ready
+    if (playerVulnerable && canDash && canBoar && bot.qi >= 34 && dist > 54 && dist < 135 && Math.abs(dy) < 24) {
+      out.dash = true;
+      out.right = facePlayer > 0;
+      out.left = facePlayer < 0;
+      return out;
+    }
+
+    // Mid-range pressure / juggle follow-up with Nguyệt Quang Cổ
+    if (dist > 44 && dist < 270 && Math.abs(dy) < 24 && canMoon && (bot.qi >= 28 || player.hp <= 16)) {
       bot.facing = facePlayer;
       out.moonblade = true;
     }
 
-    // 5. Gap-close dash if player tries to run away
-    if (dist > 140 && bot.cooldowns.dash <= 0 && bot.qi >= 45 && (playerInput.left || playerInput.right)) {
-      out.dash = true;
+    // Smart spacing: stay near optimal strike range (30..50 if Boar ready, else 90..120)
+    const idealDist = canBoar ? 32 : 92;
+    if (dist > idealDist + 10) {
       out.right = dx > 0;
       out.left = dx < 0;
+    } else if (dist < idealDist - 14 && !canBoar) {
+      out.left = dx > 0;
+      out.right = dx < 0;
     }
 
     return out;
