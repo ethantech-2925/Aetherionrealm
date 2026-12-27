@@ -1725,43 +1725,55 @@ textarea {
     pointer-events: none;
   }
 
-  /* Left Thumb: Large Ergonomic Virtual Joystick */
-  .vjoy {
+  /* Left Half: Dynamic Floating Joystick Touch Zone */
+  .vjoy-zone {
     position: fixed;
-    left: max(22px, env(safe-area-inset-left));
-    bottom: max(18px, env(safe-area-inset-bottom));
-    width: 118px;
-    height: 118px;
-    border-radius: 50%;
-    background: rgba(14, 20, 30, 0.48);
-    border: 2px solid rgba(201, 169, 98, 0.52);
-    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.55);
-    display: grid;
-    place-items: center;
+    left: 0;
+    bottom: 0;
+    width: 45vw;
+    height: 66dvh;
     pointer-events: auto;
     touch-action: none;
     user-select: none;
   }
 
+  .vjoy {
+    position: fixed;
+    left: max(22px, env(safe-area-inset-left));
+    bottom: max(14px, env(safe-area-inset-bottom));
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    background: rgba(14, 20, 30, 0.48);
+    border: 2px solid rgba(201, 169, 98, 0.55);
+    box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.55);
+    display: grid;
+    place-items: center;
+    opacity: 0.35;
+    transition: opacity 120ms ease-out;
+    pointer-events: none;
+  }
+
   .vjoy--active {
+    opacity: 0.96;
     border-color: var(--gold-300);
-    background: rgba(20, 30, 44, 0.62);
+    background: rgba(20, 30, 44, 0.68);
   }
 
   .vjoy__arrow {
     position: absolute;
-    font-size: 0.7rem;
-    color: rgba(232, 213, 163, 0.45);
+    font-size: 0.65rem;
+    color: rgba(232, 213, 163, 0.5);
     pointer-events: none;
   }
 
-  .vjoy__arrow--l { left: 10px; }
-  .vjoy__arrow--r { right: 10px; }
-  .vjoy__arrow--d { bottom: 8px; }
+  .vjoy__arrow--l { left: 9px; }
+  .vjoy__arrow--r { right: 9px; }
+  .vjoy__arrow--d { bottom: 7px; }
 
   .vjoy__knob {
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 35%, var(--gold-300), var(--gold-600));
     border: 2px solid var(--paper-100);
@@ -1769,13 +1781,13 @@ textarea {
     pointer-events: none;
   }
 
-  /* Right Thumb: MOBA / Action-RPG Radial Arc Skill Cluster */
+  /* Right Thumb: Compact Fan Skill Cluster (doesn't cover enemy or center stage!) */
   .radial-pad {
     position: fixed;
-    right: max(18px, env(safe-area-inset-right));
-    bottom: max(14px, env(safe-area-inset-bottom));
-    width: 224px;
-    height: 196px;
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    width: 164px;
+    height: 170px;
     pointer-events: none;
   }
 
@@ -1784,7 +1796,7 @@ textarea {
     border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, rgba(36, 52, 68, 0.88), rgba(12, 18, 28, 0.92));
     border: 2px solid rgba(201, 169, 98, 0.72);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), inset 0 0 10px rgba(110, 156, 129, 0.2);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6), inset 0 0 8px rgba(110, 156, 129, 0.2);
     color: var(--paper-100);
     display: flex;
     flex-direction: column;
@@ -1795,6 +1807,7 @@ textarea {
     pointer-events: auto;
     touch-action: none;
     user-select: none;
+    overflow: hidden;
   }
 
   .radial-btn:active {
@@ -1803,45 +1816,48 @@ textarea {
     background: rgba(201, 169, 98, 0.35);
   }
 
+  /* Primary: Nguyệt Quang (bottom-right) */
   .radial-btn--primary {
-    width: 78px;
-    height: 78px;
-    right: 2px;
-    bottom: 2px;
+    width: 72px;
+    height: 72px;
+    right: 4px;
+    bottom: 4px;
     border-width: 2.5px;
     border-color: var(--gold-300);
     background: radial-gradient(circle at 35% 30%, rgba(70, 125, 114, 0.92), rgba(18, 38, 46, 0.95));
   }
 
-  .radial-btn--arc1 {
-    width: 58px;
-    height: 58px;
-    right: 92px;
-    bottom: 6px;
+  /* Inner fan: Nhảy & Lướt snug to left of Nguyệt */
+  .radial-btn--jump {
+    width: 52px;
+    height: 52px;
+    right: 86px;
+    bottom: 4px;
+    border-color: rgba(242, 236, 221, 0.68);
   }
 
-  .radial-btn--arc2 {
-    width: 62px;
-    height: 62px;
-    right: 84px;
-    bottom: 76px;
+  .radial-btn--dash {
+    width: 52px;
+    height: 52px;
+    right: 98px;
+    bottom: 60px;
+  }
+
+  /* Outer upper fan: Bạch Thỉ & Ngọc Bì */
+  .radial-btn--boar {
+    width: 54px;
+    height: 54px;
+    right: 60px;
+    bottom: 108px;
     border-color: rgba(216, 155, 72, 0.85);
   }
 
-  .radial-btn--arc3 {
-    width: 58px;
-    height: 58px;
-    right: 16px;
-    bottom: 94px;
+  .radial-btn--jade {
+    width: 52px;
+    height: 52px;
+    right: 6px;
+    bottom: 108px;
     border-color: rgba(143, 184, 160, 0.85);
-  }
-
-  .radial-btn--arc4 {
-    width: 58px;
-    height: 58px;
-    right: 156px;
-    bottom: 44px;
-    border-color: rgba(242, 236, 221, 0.62);
   }
 
   .radial-btn--noqi {
@@ -1857,7 +1873,7 @@ textarea {
   }
 
   .radial-btn__label {
-    font-size: 0.6rem;
+    font-size: 0.56rem;
     font-weight: 600;
     letter-spacing: 0.02em;
     color: var(--paper-100);
@@ -1868,11 +1884,11 @@ textarea {
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: rgba(8, 12, 18, 0.78);
     display: grid;
     place-items: center;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     font-weight: 700;
     color: var(--gold-300);
+    text-shadow: 0 1px 3px #000;
   }
 }

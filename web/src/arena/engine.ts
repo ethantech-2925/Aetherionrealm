@@ -3,6 +3,7 @@
 import {
   ARENA_GROUND_Y,
   ARENA_HEIGHT,
+  ARENA_VIEW_WIDTH,
   ARENA_WIDTH,
   SKILL_CONFIG,
   createEmptyInput,
@@ -54,14 +55,17 @@ export function createArenaState(): ArenaState {
   return {
     perspective: 'side-scroller',
     width: ARENA_WIDTH,
+    viewportWidth: ARENA_VIEW_WIDTH,
     height: ARENA_HEIGHT,
     groundY: ARENA_GROUND_Y,
+    cameraX: (ARENA_WIDTH - ARENA_VIEW_WIDTH) / 2,
     platforms: [
-      { x: 76, y: 174, w: 96, h: 8 },
-      { x: 308, y: 174, w: 96, h: 8 },
+      { x: 104, y: 148, w: 100, h: 8 },
+      { x: 330, y: 118, w: 100, h: 8 },
+      { x: 556, y: 148, w: 100, h: 8 },
     ],
-    player: createFighter('player', 'Cổ Sư', 110, 1),
-    bot: createFighter('bot', 'Địch Thủ', 354, -1),
+    player: createFighter('player', 'Cổ Sư', 240, 1),
+    bot: createFighter('bot', 'Địch Thủ', 504, -1),
     projectiles: [],
     slashes: [],
     afterimages: [],
@@ -603,6 +607,12 @@ export function stepArena(
     stepMovementSideScroller(state.player, playerInput, dt, state.platforms, state.width, state.groundY, state);
     stepMovementSideScroller(state.bot, botInput, dt, state.platforms, state.width, state.groundY, state);
   }
+
+  // Smooth horizontal camera follow (60% player, 40% bot, clamped to world bounds)
+  const focusX = state.player.x * 0.6 + state.bot.x * 0.4 + 8;
+  const maxCamX = Math.max(0, state.width - state.viewportWidth);
+  const targetCamX = Math.max(0, Math.min(maxCamX, focusX - state.viewportWidth / 2));
+  state.cameraX += (targetCamX - state.cameraX) * Math.min(1, dt * 6);
 
   // Update projectiles & check hits
   for (let i = state.projectiles.length - 1; i >= 0; i--) {

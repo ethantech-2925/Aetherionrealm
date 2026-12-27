@@ -18,7 +18,7 @@ import { createArenaState, refillFighters, stepArena } from './engine';
 import { renderArena } from './renderer';
 import {
   ARENA_HEIGHT,
-  ARENA_WIDTH,
+  ARENA_VIEW_WIDTH,
   SKILL_CONFIG,
   createEmptyInput,
   type BotMode,
@@ -49,8 +49,8 @@ const BOT_MODE_LABEL: Record<BotMode, string> = {
 
 const BOT_MODE_ORDER: BotMode[] = ['dummy', 'ai', 'skibidi'];
 
-const JOY_MAX_RADIUS = 38;
-const JOY_DEADZONE = 12;
+const JOY_MAX_RADIUS = 36;
+const JOY_DEADZONE = 11;
 
 export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -64,13 +64,21 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
   const botModeRef = useRef<BotMode>(botMode);
   const debugRef = useRef<boolean>(showDebug);
 
-  // Virtual Joystick visual knob offset & pointer tracking
+  // Floating Virtual Joystick state (appears under touch on left half, dims at rest)
   const joyPointerId = useRef<number | null>(null);
   const joyOrigin = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const [joyKnob, setJoyKnob] = useState<{ x: number; y: number; active: boolean }>({
-    x: 0,
-    y: 0,
+  const [joyState, setJoyState] = useState<{
+    active: boolean;
+    baseX: number | null;
+    baseY: number | null;
+    knobX: number;
+    knobY: number;
+  }>({
     active: false,
+    baseX: null,
+    baseY: null,
+    knobX: 0,
+    knobY: 0,
   });
 
   const [hud, setHud] = useState<HudSnapshot>({
@@ -238,7 +246,7 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
     refillFighters(stateRef.current);
   }
 
-  // Multi-touch Virtual Joystick handlers (Left Thumb)
+  // Dynamic Floating Virtual Joystick handlers (Left half of screen)
   function updateJoyFromPointer(clientX: number, clientY: number) {
     const dx = clientX - joyOrigin.current.x;
     const dy = clientY - joyOrigin.current.y;
@@ -248,32 +256,33 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
     const kx = dist > 0 ? Math.cos(angle) * clamped : 0;
     const ky = dist > 0 ? Math.sin(angle) * clamped : 0;
 
-    setJoyKnob({ x: kx, y: ky, active: true });
+    setJoyState((prev) => ({ ...prev, active: true, knobX: kx, knobY: ky }));
     inputRef.current.left = kx < -JOY_DEADZONE;
     inputRef.current.right = kx > JOY_DEADZONE;
     inputRef.current.down = ky > 22;
   }
 
-  function onJoyDown(e: React.PointerEvent<HTMLDivElement>) {
+  function onJoyZoneDown(e: React.PointerEvent<HTMLDivElement>) {
     e.preventDefault();
     if (joyPointerId.current !== null) return;
     joyPointerId.current = e.pointerId;
     e.currentTarget.setPointerCapture(e.pointerId);
-    const rect = e.currentTarget.getBoundingClientRect();
-    joyOrigin.current = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-    updateJoyFromPointer(e.clientX, e.clientY);
+    const clampedX = Math.max(66, Math.min(window.innerWidth * 0.45, e.clientX));
+    const clampedY = Math.max(80, Math.min(window.innerHeight - 66, e.clientY));
+    joyOrigin.current = { x: clampedX, y: clampedY };
+    setJoyState({ active: true, baseX: clampedX, baseY: clampedY, knobX: 0, knobY: 0 });
   }
 
-  function onJoyMove(e: React.PointerEvent<HTMLDivElement>) {
+  function onJoyZoneMove(e: React.PointerEvent<HTMLDivElement>) {
     if (joyPointerId.current !== e.pointerId) return;
     e.preventDefault();
     updateJoyFromPointer(e.clientX, e.clientY);
   }
 
-  function onJoyEnd(e: React.PointerEvent<HTMLDivElement>) {
+  function onJoyZoneEnd(e: React.PointerEvent<HTMLDivElement>) {
     if (joyPointerId.current !== e.pointerId) return;
     joyPointerId.current = null;
-    setJoyKnob({ x: 0, y: 0, active: false });
+    setJoyState({ active: false, baseX: null, baseY: null, knobX: 0, knobY: 0 });
     inputRef.current.left = false;
     inputRef.current.right = false;
     inputRef.current.down = false;
@@ -318,8 +327,10 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
     icon: React.ReactNode
   ) => {
     const cd = hud.pCd[key];
+    const maxCd = SKILL_CONFIG[key].cooldown;
     const cost = SKILL_CONFIG[key].qiCost;
     const noQi = hud.pQi < cost;
+    const sweepDeg = cd > 0 ? Math.min(360, (cd / maxCd) * 360) : 0;
     return (
       <button
         type="button"
@@ -329,7 +340,16 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
       >
         <span className="radial-btn__icon">{icon}</span>
         <span className="radial-btn__label">{label}</span>
-        {cd > 0 && <span className="radial-btn__cd">{cd.toFixed(1)}</span>}
+        {cd > 0 && (
+          <span
+            className="radial-btn__cd"
+            style={{
+              background: `conic-gradient(rgba(8, 12, 18, 0.84) ${sweepDeg}deg, rgba(8, 12, 18, 0.18) ${sweepDeg}deg)`,
+            }}
+          >
+            {cd.toFixed(1)}
+          </span>
+        )}
       </button>
     );
   };
@@ -361,8 +381,10 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
               className="arena-tools-toggle"
               onClick={() => setToolsOpen((v) => !v)}
               aria-expanded={toolsOpen}
+              aria-label="Mở bảng tùy chọn"
+              title="Menu / Bot / Debug"
             >
-              {toolsOpen ? 'Ẩn' : 'Tùy chọn'}
+              ⚙
             </button>
           </div>
 
@@ -412,7 +434,7 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
       <div className="arena-stage">
         <canvas
           ref={canvasRef}
-          width={ARENA_WIDTH}
+          width={ARENA_VIEW_WIDTH}
           height={ARENA_HEIGHT}
           className="arena-canvas"
         />
@@ -471,43 +493,57 @@ export default function ArenaScreen({ settings, onBack }: ArenaScreenProps) {
         </p>
       </footer>
 
-      {/* Mobile Full-Screen Floating Touch Controls (Joystick + Radial Arc Skills) */}
+      {/* Mobile Full-Screen Floating Touch Controls (Dynamic Joystick + Compact Fan Skills) */}
       <div className="mobile-hud-controls" aria-label="Điều khiển cảm ứng">
-        {/* Left Thumb: Virtual Joystick */}
+        {/* Left Half: Dynamic Floating Joystick Zone */}
         <div
-          className={`vjoy${joyKnob.active ? ' vjoy--active' : ''}`}
-          onPointerDown={onJoyDown}
-          onPointerMove={onJoyMove}
-          onPointerUp={onJoyEnd}
-          onPointerCancel={onJoyEnd}
-          aria-label="Cần gạt di chuyển"
+          className="vjoy-zone"
+          onPointerDown={onJoyZoneDown}
+          onPointerMove={onJoyZoneMove}
+          onPointerUp={onJoyZoneEnd}
+          onPointerCancel={onJoyZoneEnd}
+          aria-label="Vùng cần gạt di chuyển"
         >
-          <span className="vjoy__arrow vjoy__arrow--l" aria-hidden="true">◀</span>
-          <span className="vjoy__arrow vjoy__arrow--r" aria-hidden="true">▶</span>
-          <span className="vjoy__arrow vjoy__arrow--d" aria-hidden="true">▼</span>
           <div
-            className="vjoy__knob"
-            style={{ transform: `translate3d(${joyKnob.x}px, ${joyKnob.y}px, 0)` }}
-          />
+            className={`vjoy${joyState.active ? ' vjoy--active' : ''}`}
+            style={
+              joyState.baseX !== null && joyState.baseY !== null
+                ? {
+                    left: `${joyState.baseX}px`,
+                    top: `${joyState.baseY}px`,
+                    bottom: 'auto',
+                    transform: 'translate(-50%, -50%)',
+                  }
+                : undefined
+            }
+          >
+            <span className="vjoy__arrow vjoy__arrow--l" aria-hidden="true">◀</span>
+            <span className="vjoy__arrow vjoy__arrow--r" aria-hidden="true">▶</span>
+            <span className="vjoy__arrow vjoy__arrow--d" aria-hidden="true">▼</span>
+            <div
+              className="vjoy__knob"
+              style={{ transform: `translate3d(${joyState.knobX}px, ${joyState.knobY}px, 0)` }}
+            />
+          </div>
         </div>
 
-        {/* Right Thumb: MOBA / Action-RPG Radial Arc Skill Cluster */}
+        {/* Right Thumb: Compact Fan Skill Cluster (Nhảy & Lướt snug left, Bạch Thỉ & Ngọc Bì upper arc) */}
         <div className="radial-pad" aria-label="Cụm chiêu Cổ Trùng">
-          {renderRadialBtn('moonblade', 'radial-btn--primary', 'Nguyệt', <MoonBladeIcon size={28} />)}
-          {renderRadialBtn('dash', 'radial-btn--arc1', 'Lướt', <DashIcon size={22} />)}
-          {renderRadialBtn('boar', 'radial-btn--arc2', 'Bạch Thỉ', <BoarFistIcon size={22} />)}
-          {renderRadialBtn('jade', 'radial-btn--arc3', 'Ngọc Bì', <JadeShieldIcon size={22} />)}
+          {renderRadialBtn('moonblade', 'radial-btn--primary', 'Nguyệt', <MoonBladeIcon size={26} />)}
           <button
             type="button"
-            className="radial-btn radial-btn--arc4"
+            className="radial-btn radial-btn--jump"
             aria-label="Nhảy"
             {...bindTouch('jump')}
           >
             <span className="radial-btn__icon">
-              <JumpIcon size={22} />
+              <JumpIcon size={20} />
             </span>
             <span className="radial-btn__label">Nhảy</span>
           </button>
+          {renderRadialBtn('dash', 'radial-btn--dash', 'Lướt', <DashIcon size={20} />)}
+          {renderRadialBtn('boar', 'radial-btn--boar', 'Bạch Thỉ', <BoarFistIcon size={20} />)}
+          {renderRadialBtn('jade', 'radial-btn--jade', 'Ngọc Bì', <JadeShieldIcon size={20} />)}
         </div>
       </div>
     </section>
